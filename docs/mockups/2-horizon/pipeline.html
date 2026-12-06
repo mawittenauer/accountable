@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable · Pipeline · Mockup 2: Horizon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Accountable brand tokens (docs/spec.md §4.6). Shared by all mockups. */
+:root {
+  --bg: #F0F4F5;
+  --panel: #FFFFFF;
+  --ink: #073B4C;
+  --ink-muted: #4F6B75;
+  --ink-soft: #7A9098;
+  --line: rgb(7 59 76 / .08);
+  --sea-mist: #CDD8DB;
+
+  --sea-green: #06D6A0;  --sea-green-deep: #037A5C;
+  --marigold: #FFC145;   --marigold-deep: #8A5A00;
+  --coral: #F78C6B;      --coral-deep: #A63D1C;
+  --cerulean: #118AB2;   --cerulean-deep: #0E7490;
+  --raspberry: #EF476F;  --raspberry-deep: #C42D52;
+  --ocean: #0B5D74;
+  --slate: #5B7680;
+
+  --st-new: var(--cerulean);
+  --st-qualified: var(--marigold);
+  --st-proposal: var(--coral);
+  --st-negotiation: var(--ocean);
+  --st-won: var(--sea-green);
+  --st-lost: var(--slate);
+
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(7 59 76 / .06), 0 4px 16px rgb(7 59 76 / .05);
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 14px/1.45 var(--sans); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+.mono, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.muted { color: var(--ink-muted); }
+.panel { background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--sans); padding: 8px 14px; border-radius: 9px; border: 0; cursor: pointer; color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1px rgb(7 59 76 / .15); }
+.btn.primary { background: var(--sea-green); box-shadow: none; }
+.btn svg { width: 15px; height: 15px; }
+kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 5px; background: rgb(7 59 76 / .07); color: var(--ink-muted); }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; font: 600 11px var(--sans); padding: 2px 7px; border-radius: 999px; }
+.badge.late { background: var(--raspberry); color: #fff; font-size: 11px; font-weight: 700; }
+.badge.lead { background: rgb(17 138 178 / .14); color: var(--cerulean-deep); }
+.badge.customer { background: rgb(6 214 160 / .16); color: var(--sea-green-deep); }
+
+/* Chart chrome (dataviz: recessive grid and axes, text in text tokens) */
+.chart svg { display: block; overflow: visible; }
+.chart .grid { stroke: rgb(7 59 76 / .08); stroke-width: 1; }
+.chart .axis { font: 11px var(--mono); fill: var(--ink-soft); }
+.chart .lbl { font: 600 11px var(--mono); fill: var(--ink); }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; font: 12px/1.4 var(--sans); padding: 7px 10px; border-radius: 8px; box-shadow: var(--shadow); opacity: 0; transition: opacity .1s; z-index: 50; white-space: nowrap; }
+#tip b { font-family: var(--mono); font-weight: 600; }
+
+/* Funnel rows (shared markup, variants restyle) */
+.fn-row { padding: 6px 0; cursor: default; }
+.fn-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; }
+.fn-head span:first-child { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.fn-head .num { font-size: 12.5px; }
+.fn-head .num .muted { margin-left: 6px; }
+.fn-track { height: 10px; border-radius: 5px; background: rgb(7 59 76 / .06); }
+.fn-bar { height: 100%; border-radius: 5px; }
+</style>
+<style>
+/* Mockup 2: Horizon. Top navigation, wide content, more air. */
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 28px; height: 64px; padding: 0 40px; background: #fff; box-shadow: 0 1px 0 rgb(7 59 76 / .06), 0 6px 20px rgb(7 59 76 / .04); }
+.top .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+.top .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); color: var(--sea-green); display: grid; place-items: center; font-weight: 700; }
+.top nav { display: flex; gap: 4px; }
+.top nav a { padding: 8px 14px; border-radius: 999px; font-weight: 500; color: var(--ink-muted); }
+.top nav a.on { background: var(--ink); color: #fff; font-weight: 600; }
+.top .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.top .search { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 999px; padding: 8px 14px; width: 280px; color: var(--ink-soft); }
+.top .search span { flex: 1; }
+.top .me { width: 34px; height: 34px; border-radius: 50%; background: var(--marigold); display: grid; place-items: center; font: 600 12px var(--sans); }
+.top .btn { border-radius: 999px; }
+main { padding: 28px 40px 48px; max-width: 1560px; margin: 0 auto; }
+</style>
+<style>
+  main { max-width: none; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+  .head h1 { font: 40px/1 var(--serif); margin: 0; }
+  .head .sum { display: flex; gap: 36px; }
+  .head .k { font-size: 12.5px; color: var(--ink-muted); font-weight: 500; }
+  .head .v { font: 600 22px var(--mono); letter-spacing: -.03em; }
+  .head .v small { font: 500 12px var(--sans); color: var(--ink-muted); margin-left: 3px; letter-spacing: 0; }
+
+  /* Share of open value by stage: one tall segmented bar */
+  .strip { padding: 16px 20px; margin-bottom: 22px; }
+  .strip .bar { display: flex; gap: 2px; height: 14px; }
+  .strip .bar div { border-radius: 4px; }
+  .strip .labels { display: flex; gap: 2px; margin-top: 8px; font-size: 12px; }
+  .strip .labels div { color: var(--ink-muted); white-space: nowrap; overflow: hidden; }
+  .strip .labels b { color: var(--ink); font-family: var(--mono); font-weight: 600; margin-left: 4px; }
+  .strip .cap { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-muted); margin-bottom: 10px; }
+
+  .board { display: grid; grid-template-columns: repeat(4, minmax(250px, 1fr)) repeat(2, 220px); gap: 16px; align-items: start; }
+  .lane { border-radius: 18px; padding: 14px 12px 12px; background: color-mix(in srgb, var(--c) 9%, #fff 0%); background: rgb(from var(--c) r g b / .10); }
+  .lane.closed { background: rgb(7 59 76 / .04); }
+  .lh { display: flex; align-items: center; gap: 8px; padding: 0 6px; }
+  .lh .nm { font-weight: 700; font-size: 15px; }
+  .lh .cnt { font: 600 12px var(--mono); background: #fff; border-radius: 999px; padding: 1px 8px; }
+  .lh .add { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: var(--shadow); }
+  .lf { padding: 4px 6px 12px; font: 12px var(--mono); color: var(--ink-muted); }
+  .lf b { color: var(--ink); font-weight: 600; }
+  .cards { display: flex; flex-direction: column; gap: 8px; }
+  .card { background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .card .nm { font-weight: 600; }
+  .card .org { font-size: 12.5px; color: var(--ink-muted); grid-column: 1; }
+  .card .ring { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+  .card .meta { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--ink-muted); }
+  .card .val { font: 600 14px var(--mono); color: var(--ink); }
+  .card .dt { font-family: var(--mono); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+  .card.late .dt { color: var(--raspberry-deep); font-weight: 600; }
+  .ring text { font: 600 9.5px var(--mono); fill: var(--ink); }
+  .mini { background: #fff; border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; box-shadow: var(--shadow); }
+  .mini .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini .val { font: 600 12.5px var(--mono); }
+  .more { text-align: center; font-size: 12.5px; color: var(--cerulean-deep); font-weight: 600; padding: 10px 0 2px; }
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<main>
+  <div class="head">
+    <h1>Pipeline</h1>
+    <div class="sum" id="sum"></div>
+  </div>
+  <div class="panel strip" id="strip"></div>
+  <div class="board" id="board"></div>
+</main>
+<script>
+// Sample data and chart helpers shared by the mockups. "Today" is 6 Dec 2026.
+const TODAY = '2026-12-06';
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const STAGES = [
+  { key: 'new', name: 'New', prob: 10, color: 'var(--st-new)' },
+  { key: 'qualified', name: 'Qualified', prob: 20, color: 'var(--st-qualified)' },
+  { key: 'proposal', name: 'Proposal', prob: 40, color: 'var(--st-proposal)' },
+  { key: 'negotiation', name: 'Negotiation', prob: 60, color: 'var(--st-negotiation)' },
+  { key: 'won', name: 'Won', prob: 100, color: 'var(--st-won)', closed: true },
+  { key: 'lost', name: 'Lost', prob: 0, color: 'var(--st-lost)', closed: true },
+];
+
+// Won and lost by month, Jan–Dec 2026 (Dec is month to date).
+const WON_REVENUE = [42000, 38500, 55200, 61000, 47800, 72400, 66100, 58300, 81200, 76900, 94300, 31000];
+const WON_COUNT   = [2, 2, 3, 3, 2, 4, 3, 3, 4, 4, 5, 2];
+const LOST_COUNT  = [1, 2, 1, 2, 1, 1, 2, 1, 2, 1, 1, 0];
+
+// [name, organization, contact initials, stage, value, close date, probability override]
+const DEALS = [
+  ['Warehouse scanners', 'Northwind Logistics', 'AK', 'new', 18000, '2027-02-15'],
+  ['Clinic scheduling suite', 'Harbor Health', 'MR', 'new', 42000, '2027-03-01'],
+  ['POS refresh, 12 stores', 'Bluebird Retail', 'JS', 'new', 36500, '2027-01-30'],
+  ['Analytics add-on', 'Ferro Manufacturing', 'TL', 'new', 9500, '2027-02-20'],
+  ['Hotel booking API', 'Lantern Hotels', 'PD', 'new', 24000, '2027-03-12'],
+  ['Payroll integration', 'Crestline Finance', 'EV', 'new', 15000, '2026-11-28'],
+  ['Fleet tracking pilot', 'Northwind Logistics', 'AK', 'qualified', 28000, '2027-01-20'],
+  ['Patient portal', 'Harbor Health', 'MR', 'qualified', 64000, '2027-02-10'],
+  ['Inventory forecasting', 'Bluebird Retail', 'OB', 'qualified', 31000, '2026-12-19'],
+  ['Line sensors, plant 2', 'Ferro Manufacturing', 'GH', 'qualified', 52500, '2027-01-08'],
+  ['Data room licences', 'Crestline Finance', 'EV', 'qualified', 12800, '2026-11-30'],
+  ['Annual support renewal', 'Orchard Software', 'NW', 'proposal', 22000, '2026-12-22'],
+  ['Guest Wi-Fi upgrade', 'Lantern Hotels', 'PD', 'proposal', 38000, '2027-01-15'],
+  ['Route optimisation', 'Northwind Logistics', 'RC', 'proposal', 71000, '2027-01-29'],
+  ['Compliance reporting', 'Crestline Finance', 'LM', 'proposal', 46500, '2026-12-01'],
+  ['Telehealth rollout', 'Harbor Health', 'SB', 'proposal', 88000, '2027-02-26'],
+  ['ERP connector', 'Ferro Manufacturing', 'TL', 'negotiation', 57000, '2026-12-18'],
+  ['Loyalty programme', 'Bluebird Retail', 'JS', 'negotiation', 49000, '2026-12-12'],
+  ['Multi-site licence', 'Orchard Software', 'NW', 'negotiation', 112000, '2027-01-10', 70],
+  ['Front desk tablets', 'Lantern Hotels', 'KF', 'negotiation', 19500, '2026-11-20'],
+  ['Risk dashboard', 'Crestline Finance', 'LM', 'negotiation', 33500, '2026-12-30'],
+  ['Cold chain sensors', 'Northwind Logistics', 'RC', 'won', 31000, '2026-12-03'],
+  ['Staff training', 'Harbor Health', 'SB', 'won', 8400, '2026-11-26'],
+  ['Kiosk hardware', 'Bluebird Retail', 'OB', 'won', 26000, '2026-11-19'],
+  ['Quality audit tool', 'Ferro Manufacturing', 'GH', 'won', 39500, '2026-11-12'],
+  ['Spa booking module', 'Lantern Hotels', 'KF', 'lost', 14000, '2026-11-24'],
+  ['Treasury sync', 'Crestline Finance', 'EV', 'lost', 27000, '2026-10-30'],
+].map(([name, org, who, stage, value, close, p]) => {
+  const st = STAGES.find(s => s.key === stage);
+  const prob = p ?? st.prob;
+  return { name, org, who, stage, value, close, prob, late: !st.closed && close < TODAY };
+});
+
+const CLOSED_MORE = { won: 31, lost: 14 }; // closed more than 90 days ago, not on the board
+
+const FOLLOW_UPS = [
+  { what: 'Send revised pricing', who: 'Lena Moreau', rec: 'Compliance reporting', due: '2026-11-29', days: -7, kind: 'email' },
+  { what: 'Chase signed order form', who: 'Kai Fischer', rec: 'Front desk tablets', due: '2026-12-02', days: -4, kind: 'call' },
+  { what: 'Confirm demo attendees', who: 'Emma Vance', rec: 'Payroll integration', due: '2026-12-05', days: -1, kind: 'email' },
+  { what: 'Call about plant 2 timeline', who: 'Gus Hale', rec: 'Line sensors, plant 2', due: '2026-12-07', days: 1, kind: 'call' },
+  { what: 'Share security questionnaire', who: 'Nora Webb', rec: 'Multi-site licence', due: '2026-12-08', days: 2, kind: 'email' },
+  { what: 'Check budget sign-off', who: 'Jon Sato', rec: 'Loyalty programme', due: '2026-12-10', days: 4, kind: 'note' },
+  { what: 'Book site visit', who: 'Ravi Chen', rec: 'Route optimisation', due: '2026-12-11', days: 5, kind: 'call' },
+];
+
+const ACTIVITY = [
+  { kind: 'stage', text: 'Cold chain sensors moved from Negotiation to Won', who: 'Northwind Logistics', when: '3 days ago' },
+  { kind: 'customer', text: 'Ravi Chen became a customer', who: 'Northwind Logistics', when: '3 days ago' },
+  { kind: 'call', text: 'Call with Nora Webb: wants 70% probability noted, legal review next week', who: 'Multi-site licence', when: 'Yesterday' },
+  { kind: 'email', text: 'Sent proposal v2 to Sara Boyd', who: 'Telehealth rollout', when: 'Yesterday' },
+  { kind: 'stage', text: 'Risk dashboard moved from Proposal to Negotiation', who: 'Crestline Finance', when: '2 hours ago' },
+  { kind: 'note', text: 'Bluebird wants loyalty points to carry over from the old system', who: 'Loyalty programme', when: '40 minutes ago' },
+].reverse();
+
+// ---------- formatting ----------
+const fmtUSD = n => '$' + Math.round(n).toLocaleString('en-US');
+const fmtK = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(2).replace(/0$/, '') + 'M' : n >= 1000 ? '$' + Math.round(n / 1000) + 'k' : '$' + n;
+const fmtDate = d => { const [y, m, dd] = d.split('-'); return `${+dd} ${MONTHS[+m - 1]}${y !== '2026' ? ' ’' + y.slice(2) : ''}`; };
+const sum = a => a.reduce((x, y) => x + y, 0);
+
+const OPEN = DEALS.filter(d => !STAGES.find(s => s.key === d.stage).closed);
+const TOTALS = {
+  open: sum(OPEN.map(d => d.value)),
+  expected: sum(OPEN.map(d => d.value * d.prob / 100)),
+  openCount: OPEN.length,
+  late: OPEN.filter(d => d.late).length,
+  wonThisMonth: WON_REVENUE[11], wonThisMonthCount: WON_COUNT[11],
+  wonLastMonth: WON_REVENUE[10],
+  winRate: Math.round(100 * sum(WON_COUNT) / (sum(WON_COUNT) + sum(LOST_COUNT))),
+  wonYear: sum(WON_REVENUE),
+};
+const stageDeals = key => DEALS.filter(d => d.stage === key);
+const stageTotals = key => { const ds = stageDeals(key); return { count: ds.length, value: sum(ds.map(d => d.value)), expected: sum(ds.map(d => d.value * d.prob / 100)) }; };
+
+// Funnel: value that reached each stage, deals created in the last 12 months (spec concern 2).
+const FUNNEL = [
+  { ...STAGES[0], value: 1918000, deals: 96 },
+  { ...STAGES[1], value: 1402000, deals: 71 },
+  { ...STAGES[2], value: 1016500, deals: 52 },
+  { ...STAGES[3], value: 812300, deals: 44 },
+  { ...STAGES[4], value: sum(WON_REVENUE), deals: sum(WON_COUNT) },
+];
+
+// ---------- tooltip ----------
+const tip = (() => {
+  const el = document.createElement('div'); el.id = 'tip'; document.body.appendChild(el);
+  return {
+    show(e, html) { el.innerHTML = html; el.style.opacity = 1; el.style.left = (e.clientX + 14) + 'px'; el.style.top = (e.clientY - 10) + 'px'; },
+    hide() { el.style.opacity = 0; },
+  };
+})();
+function bindTips(root) {
+  root.querySelectorAll('[data-tip]').forEach(m => {
+    m.addEventListener('mousemove', e => tip.show(e, m.dataset.tip));
+    m.addEventListener('mouseleave', tip.hide);
+  });
+}
+
+// ---------- charts (plain SVG) ----------
+const svgNS = s => `<svg xmlns="http://www.w3.org/2000/svg" ${s}>`;
+function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / p / 2) * p * 2; }
+
+// Line chart with area, one series. opts: {values, labels, color, fill, height, dark}
+function lineChart(el, o) {
+  const W = el.clientWidth, H = o.height || 220, L = 52, R = 16, T = 14, B = 26;
+  const max = niceMax(Math.max(...o.values)), n = o.values.length;
+  const x = i => L + i * (W - L - R) / (n - 1), y = v => T + (H - T - B) * (1 - v / max);
+  const pts = o.values.map((v, i) => [x(i), y(v)]);
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const gid = 'g' + Math.random().toString(36).slice(2, 7);
+  let s = svgNS(`width="${W}" height="${H}"`);
+  s += `<defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${o.fill}" stop-opacity=".28"/><stop offset="1" stop-color="${o.fill}" stop-opacity="0"/></linearGradient></defs>`;
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4, yy = y(v); s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}"/><text class="axis" x="${L - 8}" y="${yy + 4}" text-anchor="end">${fmtK(v)}</text>`; }
+  o.labels.forEach((l, i) => { if (i % (o.every || 1) === 0 || i === n - 1) s += `<text class="axis" x="${x(i)}" y="${H - 6}" text-anchor="middle">${l}</text>`; });
+  s += `<path d="${path} L${x(n - 1)} ${y(0)} L${x(0)} ${y(0)} Z" fill="url(#${gid})"/>`;
+  const solid = o.partial ? pts.slice(0, -1) : pts;
+  s += `<path d="${solid.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${o.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (o.partial) s += `<path d="M${pts[n - 2][0]} ${pts[n - 2][1]} L${pts[n - 1][0]} ${pts[n - 1][1]}" fill="none" stroke="${o.color}" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/><text class="axis" x="${pts[n - 1][0]}" y="${pts[n - 1][1] + 20}" text-anchor="end">to date</text>`;
+  const last = pts[n - 1], peak = o.values.indexOf(Math.max(...o.values));
+  s += `<circle cx="${pts[peak][0]}" cy="${pts[peak][1]}" r="4.5" fill="${o.color}" stroke="#fff" stroke-width="2"/><text class="lbl" x="${pts[peak][0]}" y="${pts[peak][1] - 11}" text-anchor="middle">${fmtK(o.values[peak])}</text>`;
+  s += `<circle cx="${last[0]}" cy="${last[1]}" r="4.5" fill="#fff" stroke="${o.color}" stroke-width="2"/>`;
+  const band = (W - L - R) / (n - 1);
+  o.values.forEach((v, i) => { s += `<rect x="${x(i) - band / 2}" y="${T}" width="${band}" height="${H - T - B}" fill="transparent" data-tip="${o.labels[i]} 2026<br><b>${fmtUSD(v)}</b> won · ${o.counts ? o.counts[i] + ' deals' : ''}"/>`; });
+  el.innerHTML = s + '</svg>'; bindTips(el);
+}
+
+// Grouped bars. opts: {labels, series:[{name,color,values}], height}
+function groupedBars(el, o) {
+  const W = el.clientWidth, H = o.height || 200, L = 28, R = 8, T = 12, B = 26;
+  const max = Math.max(...o.series.flatMap(s => s.values)) + 1, n = o.labels.length, k = o.series.length;
+  const band = (W - L - R) / n, bw = Math.min(14, (band - 10) / k - 2);
+  const y = v => T + (H - T - B) * (1 - v / max);
+  let s = svgNS(`width="${W}" height="${H}"`);
+  for (let t = 0; t <= max; t += 2) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="axis" x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  o.labels.forEach((l, i) => {
+    const cx = L + band * (i + .5), x0 = cx - (k * bw + (k - 1) * 2) / 2;
+    o.series.forEach((se, j) => {
+      const v = se.values[i], h = y(0) - y(v), xx = x0 + j * (bw + 2);
+      if (v) s += `<path d="M${xx} ${y(0)} V${y(v) + 4} q0 -4 4 -4 h${bw - 8} q4 0 4 4 V${y(0)} Z" fill="${se.color}"/>`;
+    });
+    s += `<text class="axis" x="${cx}" y="${H - 6}" text-anchor="middle">${l}</text>`;
+    s += `<rect x="${cx - band / 2}" y="${T}" width="${band}" height="${H - T - B}" fill="transparent" data-tip="${l} 2026<br>${o.series.map(se => `${se.name}: <b>${se.values[i]}</b>`).join(' · ')}"/>`;
+  });
+  el.innerHTML = s + '</svg>'; bindTips(el);
+}
+
+// Horizontal funnel bars, labelled. opts: {rows:[{name,color,value,deals}], dark}
+function funnelBars(el, rows, o = {}) {
+  const max = rows[0].value;
+  el.innerHTML = rows.map(r => `
+    <div class="fn-row" data-tip="${r.name}<br><b>${fmtUSD(r.value)}</b> reached · ${r.deals} deals">
+      <div class="fn-head"><span><i class="dot" style="background:${r.color}"></i> ${r.name}</span><span class="num">${fmtK(r.value)} <span class="muted">${Math.round(100 * r.value / max)}%</span></span></div>
+      <div class="fn-track"><div class="fn-bar" style="width:${(100 * r.value / max).toFixed(1)}%;background:${r.color}"></div></div>
+    </div>`).join('');
+  bindTips(el);
+}
+
+function sparkline(values, color, w = 96, h = 28) {
+  const max = Math.max(...values), min = Math.min(...values), n = values.length;
+  const p = values.map((v, i) => `${(i * w / (n - 1)).toFixed(1)},${(h - 3 - (h - 6) * (v - min) / (max - min || 1)).toFixed(1)}`).join(' ');
+  return `${svgNS(`width="${w}" height="${h}"`)}<polyline points="${p}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+
+// Icons (lucide-style, inline).
+const ICON = {
+  dashboard: '<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>',
+  pipeline: '<path d="M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v6h-4z"/>',
+  deals: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2"/>',
+  orgs: '<path d="M4 21V5l8-2v18M12 8l8 2v11M8 8h.01M8 12h.01M8 16h.01M16 13h.01M16 17h.01M2 21h20"/>',
+  contacts: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.7"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  call: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  note: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  stage: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  customer: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6M16 4l1.5 1.5L20 3"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  filter: '<path d="M3 5h18M6 12h12M10 19h4"/>',
+  more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+};
+const icon = (k, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+
+const NAV = [['dashboard', 'Dashboard', 'dashboard.html'], ['pipeline', 'Pipeline', 'pipeline.html'], ['deals', 'Deals', '#'], ['orgs', 'Organizations', '#'], ['contacts', 'Contacts', '#']];
+</script>
+<script>
+function topbar(active) {
+  document.getElementById('top').innerHTML = `
+    <div class="brand"><span class="mark">A</span>Accountable</div>
+    <nav>${NAV.map(([k, l, h]) => `<a href="${h}" class="${k === active ? 'on' : ''}">${l}</a>`).join('')}</nav>
+    <div class="right">
+      <div class="search">${icon('search', 16)}<span>Search</span><kbd>/</kbd></div>
+      <button class="btn primary">${icon('plus', 15)}Add deal</button>
+      <span class="me">${icon("contacts", 16)}</span>
+    </div>`;
+}
+</script>
+<script>
+  topbar('pipeline');
+  document.getElementById('sum').innerHTML = [
+    ['Open pipeline', `${fmtUSD(TOTALS.open)}<small>USD</small>`],
+    ['Expected revenue', `${fmtUSD(TOTALS.expected)}<small>USD</small>`],
+    ['Open deals', `${TOTALS.openCount} <small style="color:var(--raspberry-deep);font-weight:600">${TOTALS.late} late</small>`],
+  ].map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+  const open = STAGES.filter(s => !s.closed).map(s => ({ ...s, ...stageTotals(s.key) }));
+  document.getElementById('strip').innerHTML = `
+    <div class="cap"><span>Where the open value sits</span><span>Won and Lost don't count</span></div>
+    <div class="bar">${open.map(s => `<div style="flex:${s.value};background:${s.color}" data-tip="${s.name}<br><b>${fmtUSD(s.value)}</b> · ${Math.round(100 * s.value / TOTALS.open)}%"></div>`).join('')}</div>
+    <div class="labels">${open.map(s => `<div style="flex:${s.value}">${s.name}<b>${Math.round(100 * s.value / TOTALS.open)}%</b></div>`).join('')}</div>`;
+  bindTips(document.getElementById('strip'));
+
+  const ring = (p, c) => { const r = 14, C = 2 * Math.PI * r; return `<svg class="ring" width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="${r}" fill="none" stroke="rgb(7 59 76 / .08)" stroke-width="3.5"/><circle cx="18" cy="18" r="${r}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C * p / 100} ${C}" transform="rotate(-90 18 18)"/><text x="18" y="21.5" text-anchor="middle">${p}</text></svg>`; };
+  document.getElementById('board').innerHTML = STAGES.map(s => {
+    const t = stageTotals(s.key), ds = stageDeals(s.key);
+    const cards = s.closed
+      ? ds.map(d => `<div class="mini"><span class="nm">${d.name}</span><span class="val">${fmtK(d.value)}</span></div>`).join('')
+      : ds.map(d => `<div class="card ${d.late ? 'late' : ''}">
+          <div class="nm">${d.name}</div>${ring(d.prob, s.color)}<div class="org">${d.org}</div>
+          <div class="meta"><span class="val">${fmtUSD(d.value)}</span><span class="dt">${d.late ? '<span class="badge late">Late</span>' : ''}${fmtDate(d.close)}</span></div></div>`).join('');
+    return `<section class="lane ${s.closed ? 'closed' : ''}" style="--c:${s.color}">
+      <div class="lh"><i class="dot" style="background:${s.color}"></i><span class="nm">${s.name}</span><span class="cnt">${t.count}</span>${s.closed ? '' : `<span class="add">${icon('plus', 15)}</span>`}</div>
+      <div class="lf">${s.closed ? `<b>${fmtUSD(t.value)}</b> USD<br>Last 90 days` : `<b>${fmtUSD(t.value)}</b> · exp. <b>${fmtUSD(t.expected)}</b> USD`}</div>
+      <div class="cards">${cards}</div>
+      ${s.closed ? `<div class="more">${CLOSED_MORE[s.key]} more in Deals</div>` : ''}
+    </section>`;
+  }).join('');
+</script>
+</body>
+</html>

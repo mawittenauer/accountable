@@ -1,6 +1,6 @@
 # Spec: the Accountable MVP
 
-This spec covers the requirements and the design for the MVP described in `docs/intent.md`. It follows `docs/TECH_STACK.md` and the brand in `docs/BRAND.md`. Where this spec and the intent disagree, the intent wins. Raise the difference rather than building around it.
+This spec covers the requirements and the design for the MVP described in `docs/intent.md`. It follows `docs/TECH_STACK.md` and the brand in `docs/BRAND.md`. The chosen design is mockup 3, "Cockpit" (`docs/mockups/3-cockpit/`), and §4 describes it. Where this spec and the intent disagree, the intent wins. Raise the difference rather than building around it.
 
 ## Concerns
 
@@ -17,7 +17,7 @@ The concerns marked **Decide** need your answer before the work they affect star
    - New: Cerulean
    - Qualified: Marigold
    - Proposal: Coral
-   - Negotiation: Sea Green at 60% strength
+   - Negotiation: Ocean `#0B5D74`, a deep Cerulean. A lighter Sea Green was tried first, but it was too hard to tell apart from Won, even for people with full colour vision.
    - Won: Sea Green
    - Lost: Slate `#5B7680`, a muted Midnight
    - Raspberry is kept for alerts only.
@@ -37,6 +37,7 @@ The concerns marked **Decide** need your answer before the work they affect star
    - Deleting a deal deletes every activity linked to it, including those that are also linked to a contact, as the intent says.
 9. **What "today" means.** "Today" is the local date of the computer the server runs on. Once the app is deployed to Render, the server runs in UTC. At that point the browser will send its own date, and the API is designed so that this needs no rewrite (see Growth path).
 10. **How money is shown.** Every money figure uses one formatter, for example `$12,500`. Wherever a figure stands alone, such as a dashboard figure or a deal's value on its own page, "USD" is added after it. Tables say "Value (USD)" in the column heading.
+11. **Extras that come from the chosen mockup.** Mockup 3 adds two things the intent doesn't ask for: quick filters on the board (Late only, Closing this month, Over $50k) and a search box in the top bar on every page. Both are small and help day-to-day use. They are included in this spec (§4.3, §4.5), but they can be dropped if you'd rather keep strictly to the intent.
 
 ## 1. Scope
 
@@ -192,7 +193,11 @@ Errors use a single shape: `{error: {code, message, fields?}}`. Validation error
 
 ### 4.3 Frontend structure
 
-- **Layout.** A fixed sidebar, 232 px wide, on Midnight, with Sea Mist text. The active item is a Sea Green pill with Midnight text, and the wordmark sits at the top. The content area uses the `#F0F4F5` page background, with white rounded panels and no borders.
+- **Layout (mockup 3).**
+  - **Icon rail:** a fixed rail on the left, 72 px wide, on Midnight. The Sea Green "A" mark sits at the top, then one icon per section, with its name in a tooltip and as the accessible label. The active icon sits on a Sea Green tint and turns light Sea Green. A `?` at the bottom opens the shortcuts.
+  - **Top bar:** the page title on the left. On the right, a search box ("Search everything", `/` to focus), Log activity and the page's main Add button. On table pages the search box filters the table. On the dashboard and the board it finds any organization, contact or deal and opens it.
+  - **Summary band:** the dashboard and the board start with a Midnight band, rounded at 18 px, that holds the headline figures. Text on the band is white, or Sea Mist for labels.
+  - **Content:** the `#F0F4F5` page background, with white rounded panels and no borders.
 - **Routes:**
   - `/` dashboard
   - `/pipeline`
@@ -206,36 +211,47 @@ Errors use a single shape: `{error: {code, message, fields?}}`. Validation error
 
 ### 4.4 Dashboard
 
-The dashboard is a 12-column grid of white panels, laid out from top to bottom:
+See `docs/mockups/3-cockpit/dashboard.png`. From top to bottom:
 
-1. **Figures (4 tiles):**
-   - Open pipeline: value in USD and the number of deals
-   - Expected revenue in USD
-   - Won this month: value in USD and the number of deals, with the change from last month
-   - Win rate over the last 12 months: won ÷ (won + lost), by number of deals
+1. **Summary band** (full width, Midnight):
+   - **Left column (300 px):**
+     - A greeting in Instrument Serif ("Good afternoon.") and today's date.
+     - Open pipeline: value in USD, the number of open deals, and how many are late (in light Raspberry).
+     - Expected revenue in USD.
+     - Won this month in USD, and the win rate over the last 12 months: won ÷ (won + lost), by number of deals.
+     - The figures are separated by faint Sea Mist lines.
+   - **Right:** "Revenue won, last 12 months", a line chart of revenue won each month, ending this month. The line is light Sea Green `#5BE6C0`, with a Sea Green area fading out below it, the one gradient on the page. The current month is drawn dashed and labelled "to date". The peak month is labelled. Hovering shows the month, the value and the number of deals.
+2. **A row of three panels:**
+   - **Pipeline funnel** (4 of 12 columns): a true funnel of stacked trapezoids, one per stage from New to Won, each in its stage colour. Each one's width shows the value that reached the stage (Concern 2). The stage name and number of deals are on the left; the value and its share of New are on the right.
+   - **Deals won and lost** (5 columns): one chart with a shared baseline. Deals won each month are bars above the line in Sea Green, and deals lost are bars below it in Slate. The axis counts deals in both directions.
+   - **Open by stage** (3 columns): one thin bar per open stage, in its colour, with the value in USD, and the total expected revenue underneath. Clicking it opens the board.
+3. **A row of two panels:**
+   - **Follow-ups** (7 columns): a compact table with Done checkbox, type icon, what to do, contact, deal and due date. Overdue rows come first, with the due date in Raspberry Deep ("7d overdue"), then the next 7 days. The panel header shows the counts ("3 overdue · 4 in the next 7 days").
+   - **Recent activity** (5 columns): the last 12 timeline entries of every kind. Each has a type icon on a tint: Sea Green for stage changes, Marigold for "became a customer", neutral for notes, calls and emails. Each entry links to its record.
 
-   Values are in JetBrains Mono. Each tile has a small sparkline for the last 12 months.
-2. **Revenue won**, a line chart (8 columns wide): revenue won each month for the last 12 months, ending this month. The line is Sea Green Deep with a light Sea Green area under it, the one gradient on the page. Hovering shows the month, the value and the number of deals.
-3. **Pipeline funnel** (4 columns wide): one horizontal bar per stage from New to Won, coloured by stage. Each bar shows the value that reached the stage (Concern 2) and the share of New it represents.
-4. **Deals won and lost**, a bar chart (8 columns wide): grouped bars for the number of deals won (Sea Green) and lost (Slate) each month.
-5. **Open pipeline by stage** (4 columns wide): stacked bars for the value and the expected revenue in each open stage. It links to the board.
-6. **Follow-ups** (6 columns wide): overdue first, in Raspberry Deep with a "3 days overdue" label, then upcoming. Each one has a Done checkbox and links to its contact or deal.
-7. **Recent activity** (6 columns wide): the last 12 timeline entries of every kind, each linked to its record.
-
-The charts follow the dataviz skill: one axis style, no chart junk, values readable without the colour, and a table view for screen readers.
+The charts follow the dataviz skill: one axis per chart, a recessive grid, a legend or direct labels so colour is never the only cue, a hover tooltip, and a table view for screen readers.
 
 ### 4.5 Pipeline board
 
-- **Columns.** Six columns side by side, with a fixed width (280 px) and scrolling across. Each header has a stage colour dot, the name, the number of deals, the total in USD and the expected revenue. A bar above the board shows the open totals. Won and Lost are set slightly apart and show "Last 90 days · 214 more".
-- **Card.**
-  - Shows the deal name, the organization, the value in USD (in mono), the probability as a %, the close date and the contact's initials.
+See `docs/mockups/3-cockpit/pipeline.png`.
+
+- **Summary band** (Midnight): open pipeline and expected revenue in USD, the number of open deals with how many are late, and on the right a row of arrow-shaped stage summaries (stage, number of deals, value) from New to Negotiation. Won and Lost aren't counted.
+- **Quick filters:** a row of chips under the band: All open deals, Late only (with its count), Closing this month and Over $50k. On the right, a hint explains dragging, including the keyboard. Filters narrow the cards shown; the totals always cover every open deal.
+- **Columns.** Six white columns side by side: four open-stage columns that share the width (at least 270 px each), then Won and Lost at 200 px. The page scrolls across on narrower screens.
+  - The header is tinted in the stage colour (14%) with a dot, the name, the number of deals, the total in USD and the expected revenue. Open columns have a "+" to add a deal at that stage.
+  - Won and Lost show deals closed in the last 90 days (Concern 1), with "31 more in Deals" underneath.
+- **Card (a compact row).**
+  - First line: the deal name and its value in USD (in mono). Second line: the organization and the contact's initials, and the close date.
+  - A thin probability meter in the stage colour, with the % beside it.
+  - Won and Lost cards are shorter: name, value, organization and close date.
   - A late card gets a Raspberry "Late" badge, and its close date turns Raspberry Deep. It has no coloured edge border, which the brand rules out.
   - Clicking a card opens the deal.
 - **Dragging.**
   - Uses dnd-kit, sortable within a column and across columns, with a pointer or the keyboard (Space to pick up, arrow keys to move, Space to drop).
+  - A lifted card tilts slightly with a deeper shadow, and the spot where it will land shows as a tinted space in the column's colour.
   - When a card is dropped, the totals update at once from the cached data. Then `POST /deals/{id}/move` confirms the change, or puts the card back if it fails.
   - Dropping into Won or Lost also shows the new close date and any contact who became a customer.
-- **Adding a deal.** Each column has a "+" button that opens the deal dialog at that stage. The new deal goes to the top of the column.
+- **Adding a deal.** The "+" in an open column opens the deal dialog at that stage. The new deal goes to the top of the column.
 
 ### 4.6 Visual design (brand)
 
@@ -250,12 +266,15 @@ The charts follow the dataviz skill: one axis style, no chart junk, values reada
 | `--coral` / `--coral-deep` | `#F78C6B` / `#A63D1C` | Proposal / coral text |
 | `--cerulean` / `--cerulean-deep` | `#118AB2` / `#0E7490` | New, links, info |
 | `--raspberry` / `--raspberry-deep` | `#EF476F` / `#C42D52` | Late, overdue, deleting |
+| `--ocean` | `#0B5D74` | Negotiation |
 | `--slate` | `#5B7680` | Lost, neutral |
+| `--band` | Midnight `#073B4C`, radius 18 px | Summary band on the dashboard and the board; the icon rail |
+| On the band | White figures, Sea Mist labels (70%), light Sea Green `#5BE6C0`, light Raspberry `#FF8FA9` | Brand rule: lighten Sea Green and alerts on dark backgrounds |
 
 - **Type.**
-  - Instrument Sans for everything. Page titles are 28/600, panel titles 16/600, body text 14/400 and table text 14.
+  - Instrument Sans for everything. Page titles are 22/600, panel titles 15/600, body text 14/400 and table text 13.
   - Money, counts, dates in tables and IDs use JetBrains Mono, with figures of equal width so that columns line up.
-  - Instrument Serif appears in one place only: the dashboard greeting line, such as "Good morning. Here's where sales stand."
+  - Instrument Serif appears in one place only: the greeting at the top of the dashboard's summary band, such as "Good afternoon."
 - **Shapes and controls.**
   - Panels and cards have no outlines and no single-edge borders. Panels are separated by space and a soft shadow.
   - The main button is Sea Green with Midnight text. Secondary buttons are white with a Midnight outline at 15%. The destructive button is Raspberry Deep with white text.
@@ -264,7 +283,7 @@ The charts follow the dataviz skill: one axis style, no chart junk, values reada
   - Labels are short and plain, such as "Add deal", "Log activity", "Mark done" and "Delete contact?".
   - No exclamation marks.
   - Every money figure shows its currency (Concern 10).
-- **Screen size.** Designed for screens 1280–1920 px wide. Below 1280 px the sidebar shrinks to icons. There is no phone layout.
+- **Screen size.** Designed for screens 1280–1920 px wide. The icon rail is the same at every width. There is no phone layout.
 
 ### 4.7 Sample data
 
