@@ -1,0 +1,41 @@
+/* Accountable brand tokens (docs/BRAND.md, spec §4.6) as Tailwind v4 theme values. */
+@theme {
+  --color-bg: #F0F4F5;
+  --color-panel: #FFFFFF;
+  --color-ink: #073B4C;
+  --color-ink-muted: #4F6B75;
+  --color-sea-mist: #CDD8DB;
+  --color-sea-green: #06D6A0;
+  --color-sea-green-deep: #037A5C;
+  --color-sea-green-light: #5BE6C0;
+  --color-marigold: #FFC145;
+  --color-marigold-deep: #8A5A00;
+  --color-coral: #F78C6B;
+  --color-coral-deep: #A63D1C;
+  --color-cerulean: #118AB2;
+  --color-cerulean-deep: #0E7490;
+  --color-raspberry: #EF476F;
+  --color-raspberry-deep: #C42D52;
+  --color-raspberry-light: #FF8FA9;
+  --color-ocean: #0B5D74;
+  --color-slate: #5B7680;
+
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-panel: 14px;
+  --radius-band: 18px;
+  --shadow-panel: 0 1px 2px rgb(7 59 76 / .06), 0 4px 16px rgb(7 59 76 / .05);
+  --shadow-lifted: 0 10px 28px rgb(7 59 76 / .2);
+}
+
+:root {
+  --line: rgb(7 59 76 / .08);
+  --st-new: #118AB2;
+  --st-qualified: #FFC145;
+  --st-proposal: #F78C6B;
+  --st-negotiation: #0B5D74;
+  --st-won: #06D6A0;
+  --st-lost: #5B7680;
+}
