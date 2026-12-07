@@ -10,7 +10,7 @@ The MVP in `docs/plan.md` is built: all nine phases (0–8) are done and every t
 Other commands:
 
 - `npm run seed` puts the sample data back. `uv run python -m backend.app.seed --scale` loads the full-size data (1,250 organizations, 5,000 contacts, 2,000 deals, 20,000 activities).
-- `npm test` runs every test. The browser tests need Google Chrome installed.
+- `npm test` runs every suite (unit, API and browser tests), even after one fails, and exits non-zero if any failed. The browser tests need Google Chrome installed.
 - The data lives in `data/accountable.db`. `DATABASE_URL` points it elsewhere, and `ACCOUNTABLE_TODAY=YYYY-MM-DD` fixes the date the app treats as today.
 
 ## What's done
@@ -43,3 +43,4 @@ Other commands:
 - 2026-12-06: Mockup 3, "Cockpit", chosen. `docs/spec.md` §4.3–4.6 now describe its layout, dashboard and pipeline.
 - 2026-12-07: `docs/plan.md` written: files that change, nine phases of work (0–8), risks, and the unit and end-to-end tests that prove it. Spec concerns 1–3 need answers before Phase 2.
 - 2026-12-07: MVP built from `docs/plan.md`, phases 0–8, with all unit, API and browser tests passing.
+- 2026-12-07: Dashboard and pipeline compared with mockup 3 in Chrome and brought closer: funnel and won/lost chart heights, one-line follow-up rows, peak and to-date dots on the revenue chart, the pink late count on the board, the rail's pipeline icon, and the date without a comma. Late badges stay darker than the mockup for contrast.

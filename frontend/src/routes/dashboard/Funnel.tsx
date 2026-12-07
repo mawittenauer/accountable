@@ -4,8 +4,8 @@ import { compactMoney, money, percent, plural } from '../../lib/format';
 import { STAGE_COLOR, STAGE_LABEL } from '../../lib/stages';
 import { ChartFrame, FigureTable } from './ChartFrame';
 
-const ROW = 70;
-const GAP = 4;
+const ROW = 46;
+const GAP = 3;
 const WIDTH = 280;
 
 /** A true funnel of stacked trapezoids; each one's width is the value that reached the stage (concern 2). */
@@ -32,7 +32,7 @@ export function Funnel({ funnel }: { funnel: Dashboard['funnel'] }) {
                 </div>
                 <Tooltip.Root>
                   <Tooltip.Trigger asChild>
-                    <svg viewBox={`0 0 ${WIDTH} ${ROW}`} className="block h-[70px] w-full" preserveAspectRatio="none" tabIndex={0} aria-label={`${STAGE_LABEL[f.stage]}: ${money(f.value)}`}>
+                    <svg viewBox={`0 0 ${WIDTH} ${ROW}`} className="block h-[46px] w-full" preserveAspectRatio="none" tabIndex={0} aria-label={`${STAGE_LABEL[f.stage]}: ${money(f.value)}`}>
                       <polygon
                         points={`${inset},0 ${WIDTH - inset},0 ${WIDTH - insetNext},${ROW} ${insetNext},${ROW}`}
                         fill={STAGE_COLOR[f.stage]}

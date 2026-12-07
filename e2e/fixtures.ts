@@ -65,10 +65,21 @@ export async function dragWithMouse(page: Page, from: Locator, to: Locator, wher
   await page.mouse.up();
 }
 
-/** Drag with the keyboard: Space to pick up, arrows to move, Space to drop. */
+/**
+ * Drag with the keyboard: Space to pick up, arrows to move, Space to drop.
+ * dnd-kit only starts listening for arrow keys on a timer after the pick-up, and Chrome runs
+ * key presses ahead of timers. So wait for the pick-up announcement, then for a timer queued
+ * after dnd-kit's, before pressing any arrow; otherwise a busy page can drop the first arrow.
+ */
 export async function dragWithKeyboard(page: Page, from: Locator, keys: string[]) {
+  const id = await from.getAttribute('data-deal-id');
   await from.focus();
   await page.keyboard.press('Space');
+  // dnd-kit says "Picked up…", then at once "…was moved over…"; a previous drag ends with "…dropped…".
+  await expect(page.locator('[id^="DndLiveRegion"]')).toHaveText(
+    new RegExp(`^(Picked up draggable item ${id}\\.|Draggable item ${id} was moved over )`),
+  );
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 0)));
   for (const key of keys) {
     await page.keyboard.press(key);
     await page.waitForTimeout(120);

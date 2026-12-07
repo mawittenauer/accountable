@@ -9,6 +9,8 @@ const LINE = '#5BE6C0';
 export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
   const peak = monthly.reduce((best, m, i) => (m.won_value > monthly[best].won_value ? i : best), 0);
   const last = monthly.length - 1;
+  // Keep the "to date" label off the dashed line: above the point if the line climbs into it.
+  const rising = last > 0 && monthly[last].won_value > monthly[last - 1].won_value;
   const data = monthly.map((m, i) => ({
     ...m,
     label: monthName(m.month),
@@ -60,9 +62,12 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
                   dataKey="done"
                   content={({ x, y, index }) =>
                     index === peak && peak !== last ? (
-                      <text x={Number(x)} y={Number(y) - 10} textAnchor="middle" fill="#fff" fontSize={11} fontWeight={600} fontFamily="JetBrains Mono">
-                        {compactMoney(monthly[peak].won_value)}
-                      </text>
+                      <g>
+                        <circle cx={Number(x)} cy={Number(y)} r={4.5} fill={LINE} stroke="#073B4C" strokeWidth={2} />
+                        <text x={Number(x)} y={Number(y) - 11} textAnchor="middle" fill="#fff" fontSize={11} fontWeight={600} fontFamily="JetBrains Mono">
+                          {compactMoney(monthly[peak].won_value)}
+                        </text>
+                      </g>
                     ) : null
                   }
                 />
@@ -72,9 +77,12 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
                   dataKey="toDate"
                   content={({ x, y, index }) =>
                     index === last ? (
-                      <text x={Number(x)} y={Number(y) - 10} textAnchor="end" fill="rgb(205 216 219 / .8)" fontSize={11} fontFamily="JetBrains Mono">
-                        to date
-                      </text>
+                      <g>
+                        <circle cx={Number(x)} cy={Number(y)} r={4.5} fill="#fff" stroke={LINE} strokeWidth={2} />
+                        <text x={Number(x) - 8} y={Number(y) + (rising ? -10 : 20)} textAnchor="end" fill="rgb(205 216 219 / .8)" fontSize={11} fontFamily="JetBrains Mono">
+                          to date
+                        </text>
+                      </g>
                     ) : null
                   }
                 />

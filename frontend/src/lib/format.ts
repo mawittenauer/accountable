@@ -53,7 +53,9 @@ export function longDate(day: string | null | undefined): string {
 
 /** `Monday 7 December 2026`. */
 export function fullDate(day: string): string {
-  return parseDay(day).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  // Built from parts: browsers differ on whether a comma follows the weekday.
+  const weekday = parseDay(day).toLocaleDateString('en-GB', { weekday: 'long' });
+  return `${weekday} ${longDate(day)}`;
 }
 
 /** The exact time, for tooltips. */

@@ -57,8 +57,8 @@ export function FollowUps({ followUps }: { followUps: Dashboard['follow_ups'] })
                       {a.description}
                     </span>
                   </td>
-                  <td>{a.contact_id && <Link to={`/contacts/${a.contact_id}`} className="hover:underline">{a.contact_name}</Link>}</td>
-                  <td>{a.deal_id && <Link to={`/deals/${a.deal_id}`} className="hover:underline">{a.deal_name}</Link>}</td>
+                  <td className="whitespace-nowrap">{a.contact_id && <Link to={`/contacts/${a.contact_id}`} className="hover:underline">{a.contact_name}</Link>}</td>
+                  <td className="whitespace-nowrap">{a.deal_id && <Link to={`/deals/${a.deal_id}`} className="hover:underline">{a.deal_name}</Link>}</td>
                   <td className={`r num whitespace-nowrap ${due.overdue ? 'font-semibold text-raspberry-deep' : ''}`}>{due.text}</td>
                 </tr>
               );

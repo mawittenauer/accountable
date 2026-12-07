@@ -32,7 +32,7 @@ export function Column({
             {column.count}
           </span>
           {open && (
-            <button type="button" className="icon-btn ml-auto h-6 w-6" aria-label={`Add deal in ${label}`} onClick={onAdd}>
+            <button type="button" className="icon-btn ml-auto h-5 w-5" aria-label={`Add deal in ${label}`} onClick={onAdd}>
               <Plus size={16} />
             </button>
           )}

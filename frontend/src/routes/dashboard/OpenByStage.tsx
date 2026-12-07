@@ -28,7 +28,7 @@ export function OpenByStage({ stages, expected }: { stages: Dashboard['open_by_s
             ))}
           </ul>
           <p className="mt-4 flex justify-between text-[13px]">
-            <span className="muted">Expected revenue</span>
+            <span className="muted">Expected</span>
             <span className="num text-[12px] font-semibold">{compactMoney(expected)}</span>
           </p>
         </Link>

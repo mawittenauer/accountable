@@ -187,7 +187,7 @@ export function Board() {
           <div className="k">Open deals</div>
           <div className="v" data-testid="open-count">
             {t.open_count}
-            <small className="alert">{t.late_count} late</small>
+            <small className="alert !ml-2.5">{t.late_count} late</small>
           </div>
         </div>
         <ol className="m-0 ml-auto flex list-none gap-1 p-0" aria-label="Open stages">

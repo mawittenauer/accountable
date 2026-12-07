@@ -1,11 +1,20 @@
 import * as Tooltip from '@radix-ui/react-tooltip';
-import { Building2, CircleDollarSign, Columns3, LayoutGrid, Users } from 'lucide-react';
+import { Building2, CircleDollarSign, LayoutGrid, Users, type LucideProps } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 
+/** Three stage columns of falling height, as drawn in the mockup's rail. */
+function PipelineIcon({ size = 24, strokeWidth = 2 }: LucideProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v6h-4z" />
+    </svg>
+  );
+}
+
 const ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutGrid, end: true },
-  { to: '/pipeline', label: 'Pipeline', icon: Columns3 },
+  { to: '/pipeline', label: 'Pipeline', icon: PipelineIcon },
   { to: '/deals', label: 'Deals', icon: CircleDollarSign },
   { to: '/organizations', label: 'Organizations', icon: Building2 },
   { to: '/contacts', label: 'Contacts', icon: Users },

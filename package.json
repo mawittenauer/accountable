@@ -8,7 +8,7 @@
     "postinstall": "uv sync",
     "dev": "concurrently -k -n api,web -c cyan,green \"uv run uvicorn backend.app.main:app --reload --reload-dir backend --port 8000\" \"npm run dev -w frontend\"",
     "seed": "uv run python -m backend.app.seed --reset",
-    "test": "npm run test:web && npm run test:api && npm run e2e",
+    "test": "node scripts/test.mjs",
     "test:web": "npm run test -w frontend",
     "test:api": "uv run pytest",
     "e2e": "playwright test"

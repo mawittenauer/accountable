@@ -66,7 +66,7 @@ test('the summary band shows the API figures', async () => {
   expect(screen.getByTestId('figure-expected')).toHaveTextContent('$332,160');
   expect(screen.getByTestId('figure-won')).toHaveTextContent('$31k');
   expect(screen.getByTestId('figure-rate')).toHaveTextContent('71%');
-  expect(screen.getByText('Monday, 7 December 2026')).toBeInTheDocument();
+  expect(screen.getByText('Monday 7 December 2026')).toBeInTheDocument();
 });
 
 test('greeting follows the time of day', () => {
