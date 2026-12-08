@@ -54,6 +54,12 @@ A review against `docs/REVIEW.md` found these. `npm test` was failing when the r
 
 **Open, needs the owner's answer:** spec concerns 1–3 (Won and Lost show the last 90 days; the funnel uses stage history; a deal moved out of Won or Lost keeps its close date) were built as proposed. The plan asked for an answer before Phase 2, and nothing records one. Confirm them, or say what to change.
 
+## Ideas for later
+
+- Add deal form: a close date seems filled in even for a New deal; consider showing the close date box only when the stage is Won.
+- Add deal form: label the name field "Deal name", so it isn't mistaken for the contact's name.
+- Log activity: let the user move the deal to a new stage in the same form, leaving it where it is by default.
+
 ## History
 
 - 2026-12-06: `docs/intent.md` refined after an interview: delete behaviour, required fields, stage probabilities, Won/Lost rules, activity linking and timelines, dashboard range, scale, and extra success criteria.
