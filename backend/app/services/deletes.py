@@ -9,6 +9,7 @@ from ..repos import contacts as contact_repo
 from ..repos import deals as deal_repo
 from ..repos import organizations as org_repo
 from ..schemas import not_found
+from ..stages import ACTIVITY_KINDS
 from ..tables import activities, contacts, deals, organizations
 
 
@@ -57,19 +58,32 @@ def contact_impact(conn: Connection, id: int) -> dict:
     contact = contact_repo.get(conn, id)
     if contact is None:
         raise not_found("Contact")
+    theirs = activities.c.contact_id == id
+    only_theirs, on_a_deal = activities.c.deal_id.is_(None), activities.c.deal_id.is_not(None)
+    logged = activities.c.kind.in_(ACTIVITY_KINDS)
     n_deals = _count(conn, deals, deals.c.contact_id == id)
-    n_deleted = _count(conn, activities, activities.c.contact_id == id, activities.c.deal_id.is_(None))
-    n_kept = _count(conn, activities, activities.c.contact_id == id, activities.c.deal_id.is_not(None))
+    n_deleted = _count(conn, activities, theirs, only_theirs, logged)
+    n_system = _count(conn, activities, theirs, only_theirs, ~logged)  # "Became a customer"
+    n_kept = _count(conn, activities, theirs, on_a_deal, logged)
+    n_stage_kept = _count(conn, activities, theirs, on_a_deal, ~logged)  # stay on their deals
     parts = []
     if n_deals:
         parts.append(f"Their {_plural(n_deals, 'deal')} will be kept with no main contact.")
     if n_deleted:
         parts.append(f"{_plural(n_deleted, 'activity', 'activities')} linked only to them will be deleted.")
+    if n_system:
+        parts.append("Their “Became a customer” entry will go too.")
     if n_kept:
         parts.append(f"{_plural(n_kept, 'activity', 'activities')} also linked to a deal will be kept.")
     return {
         "name": contact["name"],
-        "counts": {"deals_unlinked": n_deals, "activities_deleted": n_deleted, "activities_kept": n_kept},
+        "counts": {
+            "deals_unlinked": n_deals,
+            "activities_deleted": n_deleted,
+            "system_entries_deleted": n_system,
+            "activities_kept": n_kept,
+            "stage_changes_kept": n_stage_kept,
+        },
         "summary": " ".join(parts) or "Nothing else is linked to them.",
     }
 
@@ -91,7 +105,7 @@ def deal_impact(conn: Connection, id: int) -> dict:
     if deal is None:
         raise not_found("Deal")
     n_activities = _count(
-        conn, activities, activities.c.deal_id == id, activities.c.kind.in_(["note", "call", "email"])
+        conn, activities, activities.c.deal_id == id, activities.c.kind.in_(ACTIVITY_KINDS)
     )
     n_stage = _count(conn, activities, activities.c.deal_id == id, activities.c.kind == "stage_change")
     parts = []

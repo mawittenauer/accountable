@@ -40,6 +40,8 @@ def test_deal_needs_name_stage_and_value(client):
     assert f["stage"] == "Choose a stage"
     f = fields(client.post("/api/deals", json={"name": "x", "stage": "new", "value": -5}))
     assert f == {"value": "Enter a value of 0 or more"}
+    f = fields(client.post("/api/deals", json={"name": "x", "stage": "new", "value": 2_000_000_000}))
+    assert f == {"value": "Enter a value up to 1,000,000,000"}
     f = fields(client.post("/api/deals", json={"name": "x", "stage": "nope", "value": 5}))
     assert "stage" in f
 
@@ -97,6 +99,13 @@ def test_errors_share_one_shape(client):
     r = client.get("/api/deals/999")
     assert r.status_code == 404
     assert r.json() == {"error": {"code": "not_found", "message": "Deal not found"}}
+    # Unknown paths and methods too, not FastAPI's own {"detail": ...}.
+    r = client.get("/api/nowhere")
+    assert r.status_code == 404
+    assert r.json() == {"error": {"code": "not_found", "message": "Not Found"}}
+    r = client.put("/api/deals")
+    assert r.status_code == 405
+    assert r.json()["error"]["code"] == "method_not_allowed"
 
 
 def test_edit_saves_and_reads_back(client, make):

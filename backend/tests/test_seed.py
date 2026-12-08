@@ -65,6 +65,22 @@ def test_nothing_happens_in_the_future(data):
     assert all(d["created_at"].date() <= TODAY for d in data["deals"])
 
 
+@pytest.mark.parametrize("hour", [0, 9, 13, 23])
+def test_nothing_is_dated_after_now(hour):
+    """Sample entries never sort above what the user does next (SC5, SC6)."""
+    from datetime import datetime, time
+
+    now = datetime.combine(TODAY, time(hour, 30))
+    data = seed.generate(TODAY, now=now)
+    assert all(a["occurred_at"] < now for a in data["activities"])
+    assert all(r["created_at"] < now for name in ("organizations", "contacts", "deals") for r in data[name])
+    # Each deal's stage changes still come in the order the deal took them.
+    for deal in data["deals"]:
+        moves = [a for a in data["activities"] if a["kind"] == "stage_change" and a["deal_id"] == deal["id"]]
+        moves.sort(key=lambda a: (a["occurred_at"], a["id"]))
+        assert all(x["meta"]["to"] == y["meta"]["from"] for x, y in zip(moves, moves[1:]))
+
+
 def test_stage_history_matches_each_deal(data):
     history: dict[int, list] = {}
     for a in sorted(data["activities"], key=lambda a: (a["occurred_at"], a["id"])):

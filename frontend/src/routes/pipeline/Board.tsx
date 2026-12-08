@@ -24,7 +24,7 @@ import { SummaryBand, Figure } from '../../components/layout/SummaryBand';
 import { TopBar } from '../../components/layout/TopBar';
 import { useDialogs } from '../../components/RecordDialog';
 import { compactMoney, longDate } from '../../lib/format';
-import { applyMove, confirmMove, neighbours } from '../../lib/position';
+import { applyMove, confirmMove, neighbours, sameNeighbours } from '../../lib/position';
 import { OPEN_STAGES, STAGE_COLOR, STAGE_LABEL, STAGES, type Stage } from '../../lib/stages';
 import { Column } from './Column';
 import { CardBody } from './DealCard';
@@ -140,10 +140,10 @@ export function Board() {
     const shown = column.filter((x) => x !== id);
     const { before_id, after_id } = neighbours(shown, column.indexOf(id));
 
-    // Nothing changed: same column, same neighbours.
-    const original = board.columns.find((c) => c.stage === state.from)!.deals.map((d) => d.id);
-    const at = original.indexOf(id);
-    if (to === state.from && before_id === (original[at - 1] ?? null) && after_id === (original[at + 1] ?? null)) return;
+    // Nothing changed: same column, same neighbours among the cards shown. A quick filter can
+    // hide cards, so compare with the shown list, not the full column, or a drop back in place
+    // would move the card past the hidden ones.
+    if (to === state.from && sameNeighbours(listsOf(board, filter, today)[to], id, before_id, after_id)) return;
 
     // The index in the full column (filters may hide cards), counted without the card.
     const full = board.columns.find((c) => c.stage === to)!.deals.map((d) => d.id).filter((x) => x !== id);

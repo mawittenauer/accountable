@@ -86,7 +86,7 @@ Each phase ends with its tests passing under `npm test`, a commit, and a line in
 ### Phase 0: Skeleton and test harness
 1. Set up the root `package.json` with workspaces, `pyproject.toml`, the Vite app and a FastAPI app with `/api/health`.
 2. Set up `npm run dev` with `concurrently`, and `postinstall` running `uv sync`.
-3. Wire up the three test runners, each with one placeholder test, and make `npm test` run them in order and stop at the first failure. Playwright starts the app on its own ports with a temporary database.
+3. Wire up the three test runners, each with one placeholder test, and make `npm test` run them in order, every suite even when one fails, and exit non-zero if any failed. Playwright starts the app on its own ports with a temporary database.
 4. Check on Mac, and in CI or a Windows machine if one is available, that the scripts don't depend on the shell.
 
 **Done when** `npm install && npm run dev` serves a blank page that calls `/api/health`, and `npm test` passes.

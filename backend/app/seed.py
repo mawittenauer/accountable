@@ -155,8 +155,9 @@ def _slug(name: str) -> str:
 
 
 class _Builder:
-    def __init__(self, today: date, size: Size) -> None:
+    def __init__(self, today: date, size: Size, now: datetime | None = None) -> None:
         self.today = today
+        self.now = now
         self.size = size
         self.rng = random.Random(SEED)
         self.fake = Faker("en_US")
@@ -413,11 +414,29 @@ class _Builder:
         for a in self.activities:
             a["created_at"] = a["updated_at"] = a["occurred_at"]
 
+    def _nothing_after(self, now: datetime) -> None:
+        """Business-hours times on today's date can be later than now. Pull those back to
+        just before now, in the same order, so anything the user does next is the newest."""
+        cutoff = now.replace(microsecond=0) - timedelta(minutes=1)
+        later = sorted((a for a in self.activities if a["occurred_at"] > cutoff), key=lambda a: a["occurred_at"])
+        if later:
+            # Spread them evenly after the latest entry that stays put, so every order is kept.
+            floor = max((a["occurred_at"] for a in self.activities if a["occurred_at"] <= cutoff), default=cutoff - timedelta(hours=1))
+            step = (cutoff - floor) / (len(later) + 1)
+            for i, a in enumerate(later, start=1):
+                a["occurred_at"] = (floor + step * i).replace(microsecond=0) if step >= timedelta(seconds=1) else floor + step * i
+                a["created_at"] = a["updated_at"] = a["occurred_at"]
+        for row in (*self.orgs, *self.contacts, *self.deals):
+            if row["created_at"] > cutoff:
+                row["created_at"] = row["updated_at"] = cutoff
+
     def build(self) -> dict[str, list[dict]]:
         self.build_organizations()
         self.build_contacts()
         self.build_deals()
         self.build_activities()
+        if self.now is not None:
+            self._nothing_after(self.now)
         self.activities.sort(key=lambda a: a["occurred_at"])
         for i, a in enumerate(self.activities, start=1):
             a["id"] = i
@@ -429,8 +448,9 @@ class _Builder:
         }
 
 
-def generate(today: date, size: Size = SAMPLE) -> dict[str, list[dict]]:
-    return _Builder(today, size).build()
+def generate(today: date, size: Size = SAMPLE, now: datetime | None = None) -> dict[str, list[dict]]:
+    """The sample data for today. Given now, nothing is dated after it."""
+    return _Builder(today, size, now).build()
 
 
 TABLES = [("organizations", organizations), ("contacts", contacts), ("deals", deals), ("activities", activities)]
@@ -457,7 +477,8 @@ def is_empty(conn: Connection) -> bool:
 def reset(size: Size = SAMPLE) -> None:
     """Drop the data, run the migrations and load the sample data."""
     db.run_migrations()
-    data = generate(Context().today(), size)
+    ctx = Context()
+    data = generate(ctx.today(), size, ctx.now())
     with db.get_engine().begin() as conn:
         _clear(conn)
         _insert(conn, data)
@@ -467,7 +488,8 @@ def load_if_empty() -> None:
     """A new, empty database gets the sample data on first start (N3)."""
     with db.get_engine().begin() as conn:
         if is_empty(conn):
-            _insert(conn, generate(Context().today()))
+            ctx = Context()
+            _insert(conn, generate(ctx.today(), now=ctx.now()))
 
 
 def main(argv: list[str] | None = None) -> None:

@@ -56,16 +56,27 @@ def test_deleting_a_contact(client, make, conn):
     client.post(f"/api/deals/{other_deal['id']}/move", json={"stage": "won"})  # Became a customer: Ada only
 
     expected = impact(client, "contacts", ada["id"])
-    assert expected["counts"] == {"deals_unlinked": 2, "activities_deleted": 3, "activities_kept": 2}
-    assert "Their 2 deals will be kept with no main contact." in expected["summary"]
+    assert expected["counts"] == {
+        "deals_unlinked": 2,
+        "activities_deleted": 2,
+        "system_entries_deleted": 1,
+        "activities_kept": 1,
+        "stage_changes_kept": 1,
+    }
+    assert expected["summary"] == (
+        "Their 2 deals will be kept with no main contact. 2 activities linked only to them will be deleted. "
+        "Their “Became a customer” entry will go too. 1 activity also linked to a deal will be kept."
+    )
 
     total_before = count(conn, activities)
     delete(client, "contacts", ada["id"])
     assert count(conn, deals) == 2 and count(conn, deals, deals.c.contact_id.is_(None)) == 2
-    assert count(conn, activities) == total_before - expected["counts"]["activities_deleted"]
+    deleted = expected["counts"]["activities_deleted"] + expected["counts"]["system_entries_deleted"]
+    assert count(conn, activities) == total_before - deleted
     kept = [e["description"] for e in client.get(f"/api/deals/{deal['id']}/timeline").json()["items"]]
     assert kept == ["on the deal"]
-    assert count(conn, activities, activities.c.contact_id.is_(None), activities.c.deal_id.is_not(None)) == expected["counts"]["activities_kept"]
+    unlinked = count(conn, activities, activities.c.contact_id.is_(None), activities.c.deal_id.is_not(None))
+    assert unlinked == expected["counts"]["activities_kept"] + expected["counts"]["stage_changes_kept"]
     assert count(conn, activities, activities.c.contact_id == bob["id"]) == 1
 
 

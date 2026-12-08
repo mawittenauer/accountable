@@ -6,10 +6,18 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import db
 from .routers import activities, contacts, dashboard, deals, organizations, pipeline, search
 from .schemas import AppError
+
+# Messages for a value that's out of range, by field and Pydantic error type.
+RANGE_MESSAGES = {
+    ("value", "less_than_equal"): "Enter a value up to 1,000,000,000",
+}
+
+HTTP_CODES = {404: "not_found", 405: "method_not_allowed"}
 
 FIELD_MESSAGES = {
     "name": "Enter a name",
@@ -47,6 +55,14 @@ async def app_error(_request: Request, exc: AppError) -> JSONResponse:
     return JSONResponse(exc.body(), status_code=exc.status)
 
 
+@app.exception_handler(StarletteHTTPException)
+async def http_error(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    """Unknown paths and methods use the same error shape as everything else (spec §4.2)."""
+    code = HTTP_CODES.get(exc.status_code, "http_error")
+    message = exc.detail if isinstance(exc.detail, str) else "Request failed"
+    return JSONResponse(AppError(exc.status_code, code, message).body(), status_code=exc.status_code, headers=exc.headers)
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
     fields: dict[str, str] = {}
@@ -56,7 +72,9 @@ async def validation_error(_request: Request, exc: RequestValidationError) -> JS
         if field in fields:
             continue
         message = err.get("msg", "Invalid value")
-        if message.startswith("Value error, "):
+        if (field, err.get("type")) in RANGE_MESSAGES:
+            message = RANGE_MESSAGES[(field, err["type"])]
+        elif message.startswith("Value error, "):
             message = message.removeprefix("Value error, ")
         elif field in FIELD_MESSAGES:
             message = FIELD_MESSAGES[field]

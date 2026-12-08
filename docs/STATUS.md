@@ -4,7 +4,7 @@ The MVP in `docs/plan.md` is built: all nine phases (0–8) are done and every t
 
 ## Set up and run
 
-1. Install [Node.js](https://nodejs.org) (22 or later) and [uv](https://docs.astral.sh/uv/), then run `npm install` in this folder.
+1. Install [Node.js](https://nodejs.org) (24 or later) and [uv](https://docs.astral.sh/uv/), then run `npm install` in this folder.
 2. Run `npm run dev`, then open http://localhost:5173. Sample data loads on first start.
 
 Other commands:
@@ -32,8 +32,27 @@ Other commands:
 - The board shows every open deal. At full size that's over 1,000 cards; it stays smooth in Chrome, but a much bigger pipeline would need paging per column.
 - The npm scripts use `concurrently` and `cross-env` so they should work on Windows, but they have only been run on macOS.
 - The backend tests run on SQLite only. The optional run against Postgres from the plan's risks wasn't done.
-- In the sample data, some of today's activities have a time later than the current time of day.
 - `e2e/__screenshots__/` holds the reference images for the visual test. After an intended design change, refresh them with `npx playwright test visual --update-snapshots=all`. The test allows a 2% difference, so it misses changes as small as the rail icons.
+
+## Review of the `mvp` branch (2026-12-07)
+
+A review against `docs/REVIEW.md` found these. `npm test` was failing when the review ran (2 Vitest tests, 1 Playwright test).
+
+**Important (fixed):**
+1. Sample activities on today's date got business-hours times (08:00–17:50 UTC), often later than now. New stage changes and activities sorted below them in Recent activity and on timelines, breaking "newest first" (SC5, SC6), and `e2e/dashboard.spec.ts` failed early in the UTC day. Fix: the seed pulls anything later than now back to just before it, keeping the order (`seed.generate(..., now=)`), with a test at several times of day.
+2. Two Vitest tests (`Timeline.test.tsx`, `dashboard.test.tsx`) only passed on 2026-12-07 UTC: until `/context` answers, the app uses the browser's date. Fix: the test setup fixes the browser clock to the tests' today.
+
+**Other (fixed):**
+3. On the board, with a quick filter on, dropping a card back where it was moved it past the cards the filter hid. Fix: the "nothing changed" check compares with the cards shown (`sameNeighbours` in `lib/position.ts`, with a test).
+4. Spec §3 and plan Phase 0 said `npm test` stops at the first failure; it runs every suite, as AGENTS.md says. Both documents updated.
+
+**Nits (fixed):**
+- This file said Node.js 22 or later; `docs/TECH_STACK.md` says 24 or later.
+- Unknown paths (404) and methods (405) returned FastAPI's `{"detail": …}`, not the shared `{error: {code, message}}`.
+- The contact delete dialog counted "Became a customer" entries as activities, and stage changes as activities kept. They are now counted apart and worded on their own.
+- A value over $1bn got "Enter a value of 0 or more"; it now gets "Enter a value up to 1,000,000,000".
+
+**Open, needs the owner's answer:** spec concerns 1–3 (Won and Lost show the last 90 days; the funnel uses stage history; a deal moved out of Won or Lost keeps its close date) were built as proposed. The plan asked for an answer before Phase 2, and nothing records one. Confirm them, or say what to change.
 
 ## History
 
@@ -44,3 +63,4 @@ Other commands:
 - 2026-12-07: `docs/plan.md` written: files that change, nine phases of work (0–8), risks, and the unit and end-to-end tests that prove it. Spec concerns 1–3 need answers before Phase 2.
 - 2026-12-07: MVP built from `docs/plan.md`, phases 0–8, with all unit, API and browser tests passing.
 - 2026-12-07: Dashboard and pipeline compared with mockup 3 in Chrome and brought closer: funnel and won/lost chart heights, one-line follow-up rows, peak and to-date dots on the revenue chart, the pink late count on the board, the rail's pipeline icon, and the date without a comma. Late badges stay darker than the mockup for contrast.
+- 2026-12-07: Branch review against `docs/REVIEW.md`: two failing-test bugs, one board bug, spec drift and four nits recorded above and fixed. Spec concerns 1–3 still need the owner's confirmation.

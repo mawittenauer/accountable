@@ -18,6 +18,16 @@ Element.prototype.scrollIntoView ??= () => {};
 Element.prototype.hasPointerCapture ??= () => false;
 Element.prototype.releasePointerCapture ??= () => {};
 
+// The browser's clock agrees with the mocked API's today (test/render.tsx), so date labels
+// are the same before and after GET /context answers, whatever day the tests run.
+export const TEST_NOW = new Date('2026-12-07T12:00:00Z');
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(TEST_NOW);
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });

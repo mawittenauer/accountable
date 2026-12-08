@@ -11,6 +11,13 @@ export function neighbours(columnIds: number[], index: number): { before_id: num
   };
 }
 
+/** True when a dropped the card already sits between before_id and after_id in this list. */
+export function sameNeighbours(list: number[], id: number, before_id: number | null, after_id: number | null): boolean {
+  const at = list.indexOf(id);
+  if (at < 0) return false;
+  return before_id === (list[at - 1] ?? null) && after_id === (list[at + 1] ?? null);
+}
+
 function expectedOf(deal: Pick<Deal, 'value' | 'probability'>): number {
   return Math.round(deal.value * deal.probability) / 100;
 }

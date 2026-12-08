@@ -1,5 +1,5 @@
 import type { Board, Deal } from '../api/types';
-import { applyMove, confirmMove, neighbours } from './position';
+import { applyMove, confirmMove, neighbours, sameNeighbours } from './position';
 import { STAGES, type Stage } from './stages';
 
 const TODAY = '2026-12-07';
@@ -85,5 +85,19 @@ describe('moving a card', () => {
     const confirmed = confirmMove(next, fromServer, totals);
     expect(col(confirmed, 'proposal').deals[0].position).toBe(-1);
     expect(confirmed.totals).toBe(totals);
+  });
+});
+
+describe('a drop that changes nothing', () => {
+  test('is spotted among the cards shown, so a quick filter never moves a card past hidden ones', () => {
+    // Column 1, 2, 3, 4 with a filter showing only 2 and 4: dropping 4 back under 2 is no move.
+    expect(sameNeighbours([2, 4], 4, 2, null)).toBe(true);
+    // Compared with the full column it would look like a move, and the card would jump above 3.
+    expect(sameNeighbours([1, 2, 3, 4], 4, 2, null)).toBe(false);
+  });
+
+  test('a real move is still a move', () => {
+    expect(sameNeighbours([2, 4], 4, null, 2)).toBe(false);
+    expect(sameNeighbours([2, 4], 9, null, null)).toBe(false);
   });
 });

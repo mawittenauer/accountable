@@ -154,7 +154,7 @@ accountable/
 |---|---|
 | `npm run dev` | Runs `uv run uvicorn backend.app.main:app --reload --port 8000` and the Vite dev server together. Vite passes `/api` requests on to port 8000. |
 | `npm run seed` | Runs `uv run python -m backend.app.seed --reset`, which drops the data, runs the migrations and loads the sample data. |
-| `npm test` | Runs Vitest, then `uv run pytest`, then `playwright test`, and stops at the first failure. Playwright starts the app itself, with a temporary database. |
+| `npm test` | Runs Vitest, then `uv run pytest`, then `playwright test`. It runs every suite even when one fails, then exits non-zero if any failed. Playwright starts the app itself, with a temporary database. |
 
 ## 4. Design
 
