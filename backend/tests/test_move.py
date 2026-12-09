@@ -126,14 +126,18 @@ def test_new_deal_in_a_column_goes_on_top(client, make):
 
 
 def test_positions_renumber_when_too_close(client, make):
-    bottom, top = make.deal("Bottom"), make.deal("Top")
+    make.deal("Bottom")
+    top = make.deal("Top")
     movers = [make.deal(f"M{i}", stage="proposal") for i in range(40)]
     for m in movers:  # each one squeezed just under Top halves the gap
         move(client, m, "new", before=top, after=_below(client, top))
     order = column_order(client, "new")
     assert order[0] == "Top" and order[-1] == "Bottom"
     assert order[1:-1] == [f"M{i}" for i in reversed(range(40))]
-    positions = [d["position"] for d in next(c for c in client.get("/api/pipeline").json()["columns"] if c["stage"] == "new")["deals"]]
+    positions = [
+        d["position"]
+        for d in next(c for c in client.get("/api/pipeline").json()["columns"] if c["stage"] == "new")["deals"]
+    ]
     assert positions == sorted(positions) and len(set(positions)) == len(positions)
 
 

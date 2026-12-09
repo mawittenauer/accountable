@@ -3,7 +3,8 @@
 import sqlalchemy as sa
 from sqlalchemy.engine import Connection
 
-from ..tables import activities as t, contacts, deals
+from ..tables import activities as t
+from ..tables import contacts, deals
 from .common import one
 
 
@@ -12,9 +13,7 @@ def select_with_names() -> sa.Select:
         *t.c,
         contacts.c.name.label("contact_name"),
         deals.c.name.label("deal_name"),
-    ).select_from(
-        t.outerjoin(contacts, contacts.c.id == t.c.contact_id).outerjoin(deals, deals.c.id == t.c.deal_id)
-    )
+    ).select_from(t.outerjoin(contacts, contacts.c.id == t.c.contact_id).outerjoin(deals, deals.c.id == t.c.deal_id))
 
 
 def get(conn: Connection, id: int) -> dict | None:
@@ -22,7 +21,7 @@ def get(conn: Connection, id: int) -> dict | None:
 
 
 def insert(conn: Connection, values: dict) -> int:
-    return conn.execute(sa.insert(t).values(**values)).inserted_primary_key[0]
+    return conn.execute(sa.insert(t).values(**values).returning(t.c.id)).scalar_one()
 
 
 def update(conn: Connection, id: int, values: dict) -> None:

@@ -13,9 +13,7 @@ router = APIRouter(prefix="/contacts", tags=["contacts"])
 
 
 @router.get("")
-def list_contacts(
-    conn: Conn, params: Params, status: Literal["lead", "qualified", "customer"] | None = None
-) -> dict:
+def list_contacts(conn: Conn, params: Params, status: Literal["lead", "qualified", "customer"] | None = None) -> dict:
     items, total = repo.list_(conn, status=status, **params.kwargs())
     return {"items": items, "total": total}
 

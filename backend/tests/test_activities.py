@@ -45,7 +45,10 @@ def test_system_entries_cannot_be_changed(client, make):
 def test_edit_and_delete(client, make):
     ada = make.contact()
     a = make.activity(contact_id=ada["id"])
-    r = client.patch(f"/api/activities/{a['id']}", json={"description": "Emailed instead", "kind": "email", "follow_up_date": "2026-12-10"})
+    r = client.patch(
+        f"/api/activities/{a['id']}",
+        json={"description": "Emailed instead", "kind": "email", "follow_up_date": "2026-12-10"},
+    )
     assert r.status_code == 200
     assert r.json()["kind"] == "email" and r.json()["follow_up_date"] == "2026-12-10"
     assert client.delete(f"/api/activities/{a['id']}").status_code == 204

@@ -77,9 +77,7 @@ def funnel(conn: Connection, ctx: Context) -> list[dict]:
         .limit(1)
         .scalar_subquery()
     )
-    rows = conn.execute(
-        sa.select(deals.c.stage, deals.c.value_cents, lost_from).where(deals.c.created_at >= start)
-    )
+    rows = conn.execute(sa.select(deals.c.stage, deals.c.value_cents, lost_from).where(deals.c.created_at >= start))
     count = [0] * len(FUNNEL_STAGES)
     cents = [0] * len(FUNNEL_STAGES)
     for stage, value, was in rows:
@@ -97,8 +95,8 @@ def funnel(conn: Connection, ctx: Context) -> list[dict]:
 
 
 def open_by_stage(conn: Connection) -> list[dict]:
-    rows = dict(
-        (stage, (n, v, w))
+    rows = {
+        stage: (n, v, w)
         for stage, n, v, w in conn.execute(
             sa.select(
                 deals.c.stage,
@@ -109,7 +107,7 @@ def open_by_stage(conn: Connection) -> list[dict]:
             .where(deals.c.stage.in_(OPEN_STAGES))
             .group_by(deals.c.stage)
         )
-    )
+    }
     out = []
     for stage in OPEN_STAGES:
         n, v, w = rows.get(stage, (0, 0, 0))
@@ -145,9 +143,9 @@ def follow_ups(conn: Connection, ctx: Context) -> dict:
 
     def count(where) -> int:
         return conn.execute(
-            sa.select(sa.func.count()).select_from(activities).where(
-                activities.c.follow_up_date.is_not(None), activities.c.done == sa.false(), where
-            )
+            sa.select(sa.func.count())
+            .select_from(activities)
+            .where(activities.c.follow_up_date.is_not(None), activities.c.done == sa.false(), where)
         ).scalar_one()
 
     def items(where) -> list[dict]:
@@ -163,9 +161,7 @@ def follow_ups(conn: Connection, ctx: Context) -> dict:
 
 
 def recent(conn: Connection) -> list[dict]:
-    query = activity_repo.select_with_names().order_by(
-        activities.c.occurred_at.desc(), activities.c.id.desc()
-    )
+    query = activity_repo.select_with_names().order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
     return [dict(r._mapping) for r in conn.execute(query.limit(RECENT))]
 
 

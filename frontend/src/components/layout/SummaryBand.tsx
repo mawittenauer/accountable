@@ -2,7 +2,15 @@ import type { ReactNode } from 'react';
 import { Money } from '../Money';
 
 /** The Midnight band that holds the headline figures on the dashboard and the board. */
-export function SummaryBand({ children, className = '', label }: { children: ReactNode; className?: string; label: string }) {
+export function SummaryBand({
+  children,
+  className = '',
+  label,
+}: {
+  children: ReactNode;
+  className?: string;
+  label: string;
+}) {
   return (
     <section aria-label={label} className={`band mb-4 ${className}`}>
       {children}
@@ -10,7 +18,17 @@ export function SummaryBand({ children, className = '', label }: { children: Rea
   );
 }
 
-export function Figure({ label, value, detail, compact }: { label: string; value: number; detail?: ReactNode; compact?: boolean }) {
+export function Figure({
+  label,
+  value,
+  detail,
+  compact,
+}: {
+  label: string;
+  value: number;
+  detail?: ReactNode;
+  compact?: boolean;
+}) {
   return (
     <div>
       <div className="k">{label}</div>

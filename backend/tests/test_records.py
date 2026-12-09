@@ -52,7 +52,9 @@ def test_blank_name_refused_on_edit(client, make):
     assert fields(client.patch(f"/api/organizations/{org['id']}", json={"name": None})) == {"name": "Enter a name"}
 
 
-@pytest.mark.parametrize("email,ok", [("ada@example.com", True), ("a@b.co", True), ("nope", False), ("a@b", False), ("", True)])
+@pytest.mark.parametrize(
+    "email,ok", [("ada@example.com", True), ("a@b.co", True), ("nope", False), ("a@b", False), ("", True)]
+)
 def test_email_checked_loosely(client, email, ok):
     r = client.post("/api/contacts", json={"name": "Ada", "email": email})
     if ok:
@@ -63,7 +65,13 @@ def test_email_checked_loosely(client, email, ok):
 
 @pytest.mark.parametrize(
     "website,ok",
-    [("example.com", True), ("https://www.example.co.uk/about", True), ("http://x.io", True), ("not a site", False), ("localhost", False)],
+    [
+        ("example.com", True),
+        ("https://www.example.co.uk/about", True),
+        ("http://x.io", True),
+        ("not a site", False),
+        ("localhost", False),
+    ],
 )
 def test_website_checked_loosely(client, website, ok):
     r = client.post("/api/organizations", json={"name": "Acme", "website": website})
@@ -78,7 +86,9 @@ def test_contact_status_can_be_chosen(make):
 
 
 def test_activity_needs_contact_or_deal(client):
-    f = fields(client.post("/api/activities", json={"kind": "note", "description": "x", "occurred_at": "2026-12-01T10:00:00"}))
+    f = fields(
+        client.post("/api/activities", json={"kind": "note", "description": "x", "occurred_at": "2026-12-01T10:00:00"})
+    )
     assert f["contact_id"] == "Choose a contact or a deal"
 
 
@@ -86,7 +96,17 @@ def test_activity_needs_type_description_and_time(client, make):
     c = make.contact()
     f = fields(client.post("/api/activities", json={"contact_id": c["id"]}))
     assert set(f) == {"kind", "description", "occurred_at"}
-    f = fields(client.post("/api/activities", json={"contact_id": c["id"], "kind": "stage_change", "description": "x", "occurred_at": "2026-12-01T10:00:00"}))
+    f = fields(
+        client.post(
+            "/api/activities",
+            json={
+                "contact_id": c["id"],
+                "kind": "stage_change",
+                "description": "x",
+                "occurred_at": "2026-12-01T10:00:00",
+            },
+        )
+    )
     assert "kind" in f  # system kinds can't be made by hand
 
 

@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { toast } from 'sonner';
 import { ApiError } from '../../api/client';
-import { isSaveCombo } from '../../lib/shortcuts';
 
 export function Field({
   label,
@@ -89,12 +88,6 @@ export function FormShell({
         e.preventDefault();
         onSubmit();
       }}
-      onKeyDown={(e) => {
-        if (isSaveCombo(e.nativeEvent)) {
-          e.preventDefault();
-          onSubmit();
-        }
-      }}
       className="mt-4 flex flex-col gap-3.5"
     >
       {children}
@@ -111,6 +104,11 @@ export function FormShell({
       </div>
     </form>
   );
+}
+
+/** A linked record for a combo box: the record's own link, else the default one, else none. */
+export function link(id?: number | null, name?: string | null, defaultId?: number, defaultName?: string) {
+  return { id: id ?? defaultId ?? null, name: name ?? defaultName ?? null };
 }
 
 export const blankToNull = (v: string | undefined | null) => (v && v.trim() ? v.trim() : null);

@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { mockApi, renderWithApp } from '../../test/render';
+import { activity } from '../../test/fixtures';
+import { useDialogs } from '../RecordDialog';
 import { ActivityForm } from './ActivityForm';
 import { ContactForm } from './ContactForm';
 import { DealForm } from './DealForm';
@@ -31,7 +33,12 @@ test('each form saves with only its required fields', async () => {
   await user.type(screen.getByLabelText(/Name/), 'Acme');
   await user.click(screen.getByRole('button', { name: 'Add organization' }));
   await waitFor(() => expect(done).toHaveBeenCalled());
-  expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ name: 'Acme', website: null, industry: null, notes: null });
+  expect(calls.find((c) => c.method === 'POST')!.body).toEqual({
+    name: 'Acme',
+    website: null,
+    industry: null,
+    notes: null,
+  });
   unmount();
   renderWithApp(<ContactForm onDone={done} />);
   await user.type(screen.getByLabelText(/Name/), 'Ada');
@@ -40,22 +47,44 @@ test('each form saves with only its required fields', async () => {
   expect(calls.at(-1)!.body).toMatchObject({ name: 'Ada', status: 'lead', organization_id: null });
 });
 
-test('Ctrl/⌘+Enter saves', async () => {
+function OpenDialog({ kind }: { kind: 'organizations' | 'activities' }) {
+  const dialogs = useDialogs();
+  return (
+    <button type="button" onClick={() => dialogs.open({ kind })}>
+      Open
+    </button>
+  );
+}
+
+test('Ctrl/⌘+Enter saves the open form', async () => {
   const user = userEvent.setup();
   const calls = mockApi({ 'POST /organizations': saved({}) });
-  renderWithApp(<OrganizationForm onDone={() => {}} />);
-  await user.type(screen.getByLabelText(/Name/), 'Keyboard Ltd');
-  fireEvent.keyDown(screen.getByLabelText(/Name/), { key: 'Enter', ctrlKey: true });
-  await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
-  fireEvent.keyDown(screen.getByLabelText(/Name/), { key: 'Enter', metaKey: true });
-  await waitFor(() => expect(calls.filter((c) => c.method === 'POST')).toHaveLength(2));
+  renderWithApp(<OpenDialog kind="organizations" />);
+  for (const combo of [{ ctrlKey: true }, { metaKey: true }]) {
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    await user.type(await screen.findByLabelText(/Name/), 'Keyboard Ltd');
+    fireEvent.keyDown(screen.getByLabelText(/Name/), { key: 'Enter', ...combo });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  }
+  expect(calls.filter((c) => c.method === 'POST')).toHaveLength(2);
+});
+
+test('a form dialog opens with its first field focused', async () => {
+  const user = userEvent.setup();
+  mockApi({});
+  renderWithApp(<OpenDialog kind="activities" />);
+  await user.click(screen.getByRole('button', { name: 'Open' }));
+  await waitFor(() => expect(screen.getByLabelText(/What happened/)).toHaveFocus());
 });
 
 test('server field errors show next to their field', async () => {
   const user = userEvent.setup();
   mockApi({
     'POST /organizations': () =>
-      Response.json({ error: { code: 'validation', message: 'x', fields: { website: 'Enter a web address like example.com' } } }, { status: 422 }),
+      Response.json(
+        { error: { code: 'validation', message: 'x', fields: { website: 'Enter a web address like example.com' } } },
+        { status: 422 },
+      ),
   });
   renderWithApp(<OrganizationForm onDone={() => {}} />);
   await user.type(screen.getByLabelText(/Name/), 'Acme');
@@ -76,7 +105,10 @@ test('a new stage brings its usual probability', async () => {
 test('picking a contact suggests their organization', async () => {
   const user = userEvent.setup();
   const calls = mockApi({
-    'GET /contacts': { items: [{ id: 7, name: 'Ada Lovelace', organization_id: 3, organization_name: 'Analytical Engines' }], total: 1 },
+    'GET /contacts': {
+      items: [{ id: 7, name: 'Ada Lovelace', organization_id: 3, organization_name: 'Analytical Engines' }],
+      total: 1,
+    },
     'POST /deals': saved({}),
   });
   renderWithApp(<DealForm onDone={() => {}} />);
@@ -87,7 +119,13 @@ test('picking a contact suggests their organization', async () => {
   await user.type(screen.getByLabelText(/Value/), '12500');
   await user.click(screen.getByRole('button', { name: 'Add deal' }));
   await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
-  expect(calls.find((c) => c.method === 'POST')!.body).toMatchObject({ contact_id: 7, organization_id: 3, value: 12500, stage: 'new', probability: 10 });
+  expect(calls.find((c) => c.method === 'POST')!.body).toMatchObject({
+    contact_id: 7,
+    organization_id: 3,
+    value: 12500,
+    stage: 'new',
+    probability: 10,
+  });
 });
 
 test('an activity needs a contact or a deal', async () => {
@@ -108,6 +146,62 @@ test('logging an activity from a deal sends the deal', async () => {
   await user.click(screen.getByRole('button', { name: 'Log activity' }));
   await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true));
   expect(calls.find((c) => c.method === 'POST')!.body).toMatchObject({
-    kind: 'call', description: 'Called about the fleet', deal_id: 4, contact_id: null, follow_up_date: '2026-12-10', done: false,
+    kind: 'call',
+    description: 'Called about the fleet',
+    deal_id: 4,
+    contact_id: null,
+    follow_up_date: '2026-12-10',
+    done: false,
   });
+});
+
+test('editing an activity with a follow-up can mark it done', async () => {
+  const user = userEvent.setup();
+  const calls = mockApi({ 'PATCH /activities/9': saved({}) });
+  renderWithApp(<ActivityForm record={activity({ follow_up_date: '2026-12-10' })} onDone={() => {}} />);
+  expect(screen.getByLabelText(/What happened/)).toHaveValue('Talked through pricing');
+  expect(screen.getByLabelText('Contact')).toHaveTextContent('Ada Lovelace');
+  await user.click(screen.getByLabelText('Follow-up done'));
+  await user.click(screen.getByRole('button', { name: 'Save changes' }));
+  await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true));
+  expect(calls.find((c) => c.method === 'PATCH')!.body).toMatchObject({ done: true, follow_up_date: '2026-12-10' });
+});
+
+test('the record picker works from the keyboard, and a pick can be cleared', async () => {
+  const user = userEvent.setup();
+  mockApi({
+    'GET /organizations': {
+      items: [
+        { id: 1, name: 'Acme Ltd' },
+        { id: 2, name: 'Bolt' },
+      ],
+      total: 2,
+    },
+  });
+  renderWithApp(<ContactForm onDone={() => {}} />);
+  await user.click(screen.getByLabelText('Organization'));
+  const search = await screen.findByRole('combobox', { name: 'Search organizations' });
+  expect(search).toHaveFocus();
+  await screen.findByRole('option', { name: 'Bolt' });
+  await user.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}{ArrowDown}{Enter}');
+  expect(screen.getByLabelText('Organization')).toHaveTextContent('Bolt');
+
+  await user.click(screen.getByRole('button', { name: 'Clear no organization' }));
+  expect(screen.getByLabelText('Organization')).toHaveTextContent('No organization');
+});
+
+test('a contact’s organization can be suggested for a deal without replacing one already picked', async () => {
+  const user = userEvent.setup();
+  mockApi({
+    'GET /contacts': {
+      items: [{ id: 7, name: 'Ada Lovelace', organization_id: 3, organization_name: 'Analytical Engines' }],
+      total: 1,
+    },
+  });
+  renderWithApp(<DealForm defaults={{ organization_id: 1, organization_name: 'Acme Ltd' }} onDone={() => {}} />);
+  await user.click(screen.getByRole('button', { name: /Main contact/ }));
+  await user.click(await screen.findByRole('option', { name: /Ada Lovelace/ }));
+  expect(screen.getByLabelText('Organization')).toHaveTextContent('Acme Ltd');
+  await user.click(screen.getByRole('button', { name: 'Use Analytical Engines' }));
+  expect(screen.getByLabelText('Organization')).toHaveTextContent('Analytical Engines');
 });

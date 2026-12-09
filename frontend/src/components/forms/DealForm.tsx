@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { useSaveRecord } from '../../api/hooks';
 import type { Deal } from '../../api/types';
 import { PROBABILITY, STAGE_LABEL, STAGES, type Stage } from '../../lib/stages';
 import { ComboBox } from '../ComboBox';
-import { errorOf, Field, FormShell, inputProps, showServerErrors } from './common';
+import { errorOf, Field, FormShell, inputProps, link, showServerErrors } from './common';
 
 const ref = z.object({ id: z.number().nullable(), name: z.string().nullable() });
 
@@ -36,31 +36,41 @@ export type DealDefaults = {
   contact_name?: string;
 };
 
-export function DealForm({ record, defaults, onDone }: { record?: Deal | null; defaults?: DealDefaults; onDone: (saved?: Deal) => void }) {
-  const stage = record?.stage ?? defaults?.stage ?? 'new';
-  const form = useForm<Values>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      name: record?.name ?? '',
-      stage,
-      value: record ? String(record.value) : '',
-      probability: String(record?.probability ?? PROBABILITY[stage]),
-      close_date: record?.close_date ?? '',
-      organization: {
-        id: record?.organization_id ?? defaults?.organization_id ?? null,
-        name: record?.organization_name ?? defaults?.organization_name ?? null,
-      },
-      contact: {
-        id: record?.contact_id ?? defaults?.contact_id ?? null,
-        name: record?.contact_name ?? defaults?.contact_name ?? null,
-        organization_id: null,
-        organization_name: null,
-      },
+function initialValues(record: Deal | null | undefined, defaults: DealDefaults): Values {
+  const stage = record?.stage ?? defaults.stage ?? 'new';
+  return {
+    name: record?.name ?? '',
+    stage,
+    value: record ? String(record.value) : '',
+    probability: String(record?.probability ?? PROBABILITY[stage]),
+    close_date: record?.close_date ?? '',
+    organization: link(
+      record?.organization_id,
+      record?.organization_name,
+      defaults.organization_id,
+      defaults.organization_name,
+    ),
+    contact: {
+      ...link(record?.contact_id, record?.contact_name, defaults.contact_id, defaults.contact_name),
+      organization_id: null,
+      organization_name: null,
     },
-  });
+  };
+}
+
+export function DealForm({
+  record,
+  defaults,
+  onDone,
+}: {
+  record?: Deal | null;
+  defaults?: DealDefaults;
+  onDone: (saved?: Deal) => void;
+}) {
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: initialValues(record, defaults ?? {}) });
   const save = useSaveRecord<Deal>('deals');
-  const org = form.watch('organization');
-  const contact = form.watch('contact');
+  const org = useWatch({ control: form.control, name: 'organization' });
+  const contact = useWatch({ control: form.control, name: 'contact' });
   const suggestion =
     contact.organization_id && contact.organization_id !== org.id
       ? { id: contact.organization_id, name: contact.organization_name }
@@ -89,9 +99,14 @@ export function DealForm({ record, defaults, onDone }: { record?: Deal | null; d
 
   const stageField = form.register('stage');
   return (
-    <FormShell onSubmit={submit} onCancel={() => onDone()} saving={save.isPending} saveLabel={record ? 'Save changes' : 'Add deal'}>
+    <FormShell
+      onSubmit={submit}
+      onCancel={() => onDone()}
+      saving={save.isPending}
+      saveLabel={record ? 'Save changes' : 'Add deal'}
+    >
       <Field label="Name" name="name" required error={errorOf(form, 'name')}>
-        <input {...inputProps(form, 'name', true)} autoFocus autoComplete="off" />
+        <input {...inputProps(form, 'name', true)} autoComplete="off" />
       </Field>
       <div className="grid grid-cols-3 gap-3">
         <Field label="Stage" name="stage" required error={errorOf(form, 'stage')}>

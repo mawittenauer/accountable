@@ -31,7 +31,7 @@ def organization_impact(conn: Connection, id: int) -> dict:
     n_contacts = _count(conn, contacts, contacts.c.organization_id == id)
     n_deals = _count(conn, deals, deals.c.organization_id == id)
     if n_contacts or n_deals:
-        parts = [p for p in (n_contacts and _plural(n_contacts, "contact"), n_deals and _plural(n_deals, "deal")) if p]
+        parts = [_plural(n, word) for n, word in ((n_contacts, "contact"), (n_deals, "deal")) if n]
         its = " and ".join(parts)
         summary = f"Its {its} will be kept without an organization."
     else:
@@ -104,9 +104,7 @@ def deal_impact(conn: Connection, id: int) -> dict:
     deal = deal_repo.get_raw(conn, id)
     if deal is None:
         raise not_found("Deal")
-    n_activities = _count(
-        conn, activities, activities.c.deal_id == id, activities.c.kind.in_(ACTIVITY_KINDS)
-    )
+    n_activities = _count(conn, activities, activities.c.deal_id == id, activities.c.kind.in_(ACTIVITY_KINDS))
     n_stage = _count(conn, activities, activities.c.deal_id == id, activities.c.kind == "stage_change")
     parts = []
     if n_activities:

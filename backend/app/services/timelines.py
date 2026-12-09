@@ -7,7 +7,8 @@ from sqlalchemy.engine import Connection
 
 from ..repos import activities as activity_repo
 from ..schemas import AppError
-from ..tables import activities as t, contacts, deals
+from ..tables import activities as t
+from ..tables import contacts, deals
 
 PAGE = 50
 

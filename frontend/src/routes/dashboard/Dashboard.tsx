@@ -21,7 +21,13 @@ export function Dashboard() {
   const { data, isLoading, isError, error } = useDashboard();
   const dialogs = useDialogs();
   const top = <TopBar title="Dashboard" add={{ label: 'Add deal', onClick: () => dialogs.open({ kind: 'deals' }) }} />;
-  if (isError) return <>{top}<EmptyState title="Couldn’t load the dashboard.">{(error as Error).message}</EmptyState></>;
+  if (isError)
+    return (
+      <>
+        {top}
+        <EmptyState title="Couldn’t load the dashboard.">{(error as Error).message}</EmptyState>
+      </>
+    );
   if (isLoading || !data) return top;
   const p = data.pipeline;
   const rate = data.win_rate.rate;

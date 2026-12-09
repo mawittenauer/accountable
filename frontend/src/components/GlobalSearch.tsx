@@ -21,7 +21,12 @@ export function GlobalSearch() {
   const { data } = useSearch(debounced);
   const hits = data
     ? [
-        ...data.organizations.map((h) => ({ ...h, path: `/organizations/${h.id}`, icon: Building2, kind: 'Organization' })),
+        ...data.organizations.map((h) => ({
+          ...h,
+          path: `/organizations/${h.id}`,
+          icon: Building2,
+          kind: 'Organization',
+        })),
         ...data.contacts.map((h) => ({ ...h, path: `/contacts/${h.id}`, icon: User, kind: 'Contact' })),
         ...data.deals.map((h) => ({ ...h, path: `/deals/${h.id}`, icon: CircleDollarSign, kind: 'Deal' })),
       ]
@@ -55,10 +60,23 @@ export function GlobalSearch() {
               setActive(0);
             }}
             onKeyDown={(e) => {
-              if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, hits.length - 1)); }
-              if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
-              if (e.key === 'Enter' && hits[active]) { e.preventDefault(); go(hits[active].path); }
-              if (e.key === 'Escape') { setQ(''); setOpen(false); (e.target as HTMLInputElement).blur(); }
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setActive((a) => Math.min(a + 1, hits.length - 1));
+              }
+              if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActive((a) => Math.max(a - 1, 0));
+              }
+              if (e.key === 'Enter' && hits[active]) {
+                e.preventDefault();
+                go(hits[active].path);
+              }
+              if (e.key === 'Escape') {
+                setQ('');
+                setOpen(false);
+                (e.target as HTMLInputElement).blur();
+              }
             }}
           />
           <kbd aria-hidden>/</kbd>
@@ -72,8 +90,14 @@ export function GlobalSearch() {
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
           <ul id={listId} role="listbox" aria-label="Search results">
-            {hits.length === 0 && <li className="muted px-2.5 py-2 text-[13px]">{data ? `Nothing matches “${debounced}”` : 'Searching…'}</li>}
+            {hits.length === 0 && (
+              <li className="muted px-2.5 py-2 text-[13px]">
+                {data ? `Nothing matches “${debounced}”` : 'Searching…'}
+              </li>
+            )}
             {hits.map((h, i) => (
+              // The combobox input handles the keys (arrows, Enter) for these options, which never take focus.
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
               <li
                 key={h.path}
                 role="option"

@@ -1,5 +1,6 @@
 """Spec §4.7: the sample data."""
 
+import itertools
 from collections import Counter
 from datetime import timedelta
 
@@ -78,7 +79,7 @@ def test_nothing_is_dated_after_now(hour):
     for deal in data["deals"]:
         moves = [a for a in data["activities"] if a["kind"] == "stage_change" and a["deal_id"] == deal["id"]]
         moves.sort(key=lambda a: (a["occurred_at"], a["id"]))
-        assert all(x["meta"]["to"] == y["meta"]["from"] for x, y in zip(moves, moves[1:]))
+        assert all(x["meta"]["to"] == y["meta"]["from"] for x, y in itertools.pairwise(moves))
 
 
 def test_stage_history_matches_each_deal(data):
@@ -90,7 +91,7 @@ def test_stage_history_matches_each_deal(data):
         steps = history.get(deal["id"], [])
         path = ["new"] + [s["to"] for s in steps]
         assert path[-1] == deal["stage"], deal
-        assert all(a["to"] == b["from"] for a, b in zip(steps, steps[1:]))
+        assert all(a["to"] == b["from"] for a, b in itertools.pairwise(steps))
         if deal["stage"] == "won":
             assert path == ["new", "qualified", "proposal", "negotiation", "won"]
 

@@ -1,7 +1,17 @@
 import { compactMoney, money } from '../lib/format';
 
 /** Every money figure goes through here. Standalone figures say USD (spec concern 10). */
-export function Money({ value, usd, compact, className = '' }: { value: number; usd?: boolean; compact?: boolean; className?: string }) {
+export function Money({
+  value,
+  usd,
+  compact,
+  className = '',
+}: {
+  value: number;
+  usd?: boolean;
+  compact?: boolean;
+  className?: string;
+}) {
   const text = compact ? compactMoney(value) : money(value);
   return (
     <span className={`num ${className}`}>

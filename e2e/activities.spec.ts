@@ -70,7 +70,7 @@ test('an activity can be edited and deleted, but entries made by the app cannot'
   await expect(timeline).not.toContainText('First draft');
 
   const stageEntry = timeline.getByRole('listitem').filter({ hasText: 'Moved from New to Proposal' });
-  await expect(stageEntry.getByRole('button')).toHaveCount(0);
+  await expect(stageEntry.getByRole('button', { name: /^(Edit|Delete) activity/ })).toHaveCount(0);
 
   await timeline.getByRole('button', { name: 'Delete activity: Final wording' }).click();
   await expect(page.getByText('Activity deleted')).toBeVisible();

@@ -60,7 +60,9 @@ async def http_error(_request: Request, exc: StarletteHTTPException) -> JSONResp
     """Unknown paths and methods use the same error shape as everything else (spec §4.2)."""
     code = HTTP_CODES.get(exc.status_code, "http_error")
     message = exc.detail if isinstance(exc.detail, str) else "Request failed"
-    return JSONResponse(AppError(exc.status_code, code, message).body(), status_code=exc.status_code, headers=exc.headers)
+    return JSONResponse(
+        AppError(exc.status_code, code, message).body(), status_code=exc.status_code, headers=exc.headers
+    )
 
 
 @app.exception_handler(RequestValidationError)

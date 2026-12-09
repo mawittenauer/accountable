@@ -1,6 +1,7 @@
 """Each test gets its own database, a fixed today and an API client."""
 
 import shutil
+from collections.abc import Iterator
 from datetime import date
 
 import pytest
@@ -24,7 +25,7 @@ def template_db(tmp_path_factory) -> str:
 
 
 @pytest.fixture(autouse=True)
-def database(template_db, tmp_path, monkeypatch) -> str:
+def database(template_db, tmp_path, monkeypatch) -> Iterator[str]:
     from backend.app import db
 
     path = tmp_path / "test.db"

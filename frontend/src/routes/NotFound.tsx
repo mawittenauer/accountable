@@ -7,7 +7,14 @@ export function NotFound({ what = 'page' }: { what?: string }) {
     <>
       <TopBar title="Not found" />
       <div className="panel">
-        <EmptyState title={`This ${what} doesn’t exist, or it was deleted.`} action={<Link to="/" className="btn">Go to the dashboard</Link>} />
+        <EmptyState
+          title={`This ${what} doesn’t exist, or it was deleted.`}
+          action={
+            <Link to="/" className="btn">
+              Go to the dashboard
+            </Link>
+          }
+        />
       </div>
     </>
   );

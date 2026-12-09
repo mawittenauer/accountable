@@ -4,7 +4,8 @@ import { When, TypeIcon } from '../../components/Timeline';
 
 function describe(a: Activity): string {
   if (a.kind === 'status_change') return `${a.contact_name ?? 'A contact'} became a customer`;
-  if (a.kind === 'stage_change' && a.deal_name) return `${a.deal_name} ${a.description[0].toLowerCase()}${a.description.slice(1)}`;
+  if (a.kind === 'stage_change' && a.deal_name)
+    return `${a.deal_name} ${a.description[0].toLowerCase()}${a.description.slice(1)}`;
   return a.description;
 }
 

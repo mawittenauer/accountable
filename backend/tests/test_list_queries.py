@@ -18,8 +18,28 @@ def test_search_is_case_insensitive_and_partial(client, make):
 
 SORTABLE = {
     "organizations": ["name", "industry", "website", "contact_count", "deal_count", "created_at", "updated_at"],
-    "contacts": ["name", "email", "phone", "job_title", "organization", "status", "deal_count", "created_at", "updated_at"],
-    "deals": ["name", "organization", "contact", "stage", "value", "probability", "close_date", "created_at", "updated_at"],
+    "contacts": [
+        "name",
+        "email",
+        "phone",
+        "job_title",
+        "organization",
+        "status",
+        "deal_count",
+        "created_at",
+        "updated_at",
+    ],
+    "deals": [
+        "name",
+        "organization",
+        "contact",
+        "stage",
+        "value",
+        "probability",
+        "close_date",
+        "created_at",
+        "updated_at",
+    ],
 }
 
 
@@ -89,7 +109,14 @@ def test_late_returns_only_open_deals_past_close(client, make):
     assert [d["name"] for d in late] == ["Late open"]
     assert late[0]["is_late"] is True
     flags = {d["name"]: d["is_late"] for d in client.get("/api/deals").json()["items"]}
-    assert flags == {"Late open": True, "Due today": False, "Future": False, "No date": False, "Old win": False, "Old loss": False}
+    assert flags == {
+        "Late open": True,
+        "Due today": False,
+        "Future": False,
+        "No date": False,
+        "Old win": False,
+        "Old loss": False,
+    }
 
 
 def test_lists_include_related_names_and_counts(client, mixed):

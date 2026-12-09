@@ -21,7 +21,11 @@ export function DealDetail() {
   return (
     <>
       <TopBar
-        crumb={<Link to="/deals" className="hover:underline">Deals</Link>}
+        crumb={
+          <Link to="/deals" className="hover:underline">
+            Deals
+          </Link>
+        }
         title={
           <span className="flex items-center gap-3">
             {deal.name} {deal.is_late && <LateBadge />}
@@ -43,8 +47,15 @@ export function DealDetail() {
               items={[
                 ['Stage', <StageLabel key="s" stage={deal.stage} />],
                 ['Value', <Money key="v" value={deal.value} usd className="font-semibold" />],
-                ['Probability', <span key="p" className="num">{deal.probability}%</span>],
-                ...(isOpen(deal.stage) ? [['Expected revenue', <Money key="e" value={deal.expected} usd />] as [string, React.ReactNode]] : []),
+                [
+                  'Probability',
+                  <span key="p" className="num">
+                    {deal.probability}%
+                  </span>,
+                ],
+                ...(isOpen(deal.stage)
+                  ? [['Expected revenue', <Money key="e" value={deal.expected} usd />] as [string, React.ReactNode]]
+                  : []),
                 [
                   isOpen(deal.stage) ? 'Expected close' : 'Closed on',
                   deal.close_date && (
@@ -54,8 +65,22 @@ export function DealDetail() {
                     </span>
                   ),
                 ],
-                ['Organization', deal.organization_id && <Link className="link" to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>],
-                ['Main contact', deal.contact_id && <Link className="link" to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>],
+                [
+                  'Organization',
+                  deal.organization_id && (
+                    <Link className="link" to={`/organizations/${deal.organization_id}`}>
+                      {deal.organization_name}
+                    </Link>
+                  ),
+                ],
+                [
+                  'Main contact',
+                  deal.contact_id && (
+                    <Link className="link" to={`/contacts/${deal.contact_id}`}>
+                      {deal.contact_name}
+                    </Link>
+                  ),
+                ],
               ]}
             />
           </Panel>

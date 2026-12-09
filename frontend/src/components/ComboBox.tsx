@@ -44,14 +44,21 @@ export function ComboBox({ kind, value, label, onChange, placeholder, id, invali
   };
 
   return (
-    <Popover.Root open={open} onOpenChange={(o) => { setOpen(o); setActive(0); }}>
+    <Popover.Root
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        setActive(0);
+      }}
+    >
       <div className="relative">
         <Popover.Trigger asChild>
           <button
             type="button"
             id={id}
             className="input flex items-center justify-between text-left"
-            aria-invalid={invalid || undefined}
+            data-invalid={invalid || undefined}
+            aria-describedby={invalid && id ? `${id}-error` : undefined}
             aria-haspopup="listbox"
           >
             <span className={label ? '' : 'muted'}>{label ?? placeholder}</span>
@@ -70,9 +77,13 @@ export function ComboBox({ kind, value, label, onChange, placeholder, id, invali
         )}
       </div>
       <Popover.Portal>
-        <Popover.Content align="start" sideOffset={4} className="menu w-[var(--radix-popover-trigger-width)]" style={{ zIndex: 60 }}>
+        <Popover.Content
+          align="start"
+          sideOffset={4}
+          className="menu w-[var(--radix-popover-trigger-width)]"
+          style={{ zIndex: 60 }}
+        >
           <input
-            autoFocus
             role="combobox"
             aria-expanded
             aria-controls={listId}
@@ -80,16 +91,33 @@ export function ComboBox({ kind, value, label, onChange, placeholder, id, invali
             className="input mb-1"
             placeholder="Type to search"
             value={q}
-            onChange={(e) => { setQ(e.target.value); setActive(0); }}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setActive(0);
+            }}
             onKeyDown={(e) => {
-              if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, items.length - 1)); }
-              if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
-              if (e.key === 'Enter' && items[active]) { e.preventDefault(); e.stopPropagation(); choose(items[active]); }
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setActive((a) => Math.min(a + 1, items.length - 1));
+              }
+              if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActive((a) => Math.max(a - 1, 0));
+              }
+              if (e.key === 'Enter' && items[active]) {
+                e.preventDefault();
+                e.stopPropagation();
+                choose(items[active]);
+              }
             }}
           />
           <ul id={listId} role="listbox" className="max-h-60 overflow-auto">
-            {items.length === 0 && <li className="muted px-2.5 py-2 text-[13px]">{data ? 'Nothing matches' : 'Searching…'}</li>}
+            {items.length === 0 && (
+              <li className="muted px-2.5 py-2 text-[13px]">{data ? 'Nothing matches' : 'Searching…'}</li>
+            )}
             {items.map((item, i) => (
+              // The combobox input handles the keys (arrows, Enter) for these options, which never take focus.
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
               <li
                 key={item.id}
                 role="option"

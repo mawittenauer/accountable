@@ -7,6 +7,7 @@ from ..repos import activities as activity_repo
 from ..repos import contacts as contact_repo
 from ..repos import deals as deal_repo
 from ..repos import organizations as org_repo
+from ..repos.common import found
 from ..schemas import (
     ActivityIn,
     ActivityPatch,
@@ -50,7 +51,7 @@ def _stamped(ctx: Context, values: dict, new: bool) -> dict:
 
 def create_organization(conn: Connection, ctx: Context, data: OrganizationIn) -> dict:
     id = org_repo.insert(conn, _stamped(ctx, data.model_dump(), new=True))
-    return org_repo.get(conn, id)
+    return found(org_repo.get(conn, id))
 
 
 def update_organization(conn: Connection, ctx: Context, id: int, data: OrganizationPatch) -> dict:
@@ -59,7 +60,7 @@ def update_organization(conn: Connection, ctx: Context, id: int, data: Organizat
     values = patch_values(data)
     if values:
         org_repo.update(conn, id, _stamped(ctx, values, new=False))
-    return org_repo.get(conn, id)
+    return found(org_repo.get(conn, id))
 
 
 # ----- Contacts ---------------------------------------------------------------
@@ -69,7 +70,7 @@ def create_contact(conn: Connection, ctx: Context, data: ContactIn) -> dict:
     values = data.model_dump()
     _check_links(conn, values)
     id = contact_repo.insert(conn, _stamped(ctx, values, new=True))
-    return contact_repo.get(conn, id)
+    return found(contact_repo.get(conn, id))
 
 
 def update_contact(conn: Connection, ctx: Context, id: int, data: ContactPatch) -> dict:
@@ -79,7 +80,7 @@ def update_contact(conn: Connection, ctx: Context, id: int, data: ContactPatch) 
     _check_links(conn, values)
     if values:
         contact_repo.update(conn, id, _stamped(ctx, values, new=False))
-    return contact_repo.get(conn, id)
+    return found(contact_repo.get(conn, id))
 
 
 # ----- Deals --------------------------------------------------------------------
@@ -98,7 +99,7 @@ def create_deal(conn: Connection, ctx: Context, data: DealIn) -> dict:
     id = deal_repo.insert(conn, _stamped(ctx, values, new=True))
     if values["stage"] == "won" and values["contact_id"]:
         deal_service.make_customer(conn, ctx, values["contact_id"], id)
-    return deal_repo.get(conn, id, ctx.today())
+    return found(deal_repo.get(conn, id, ctx.today()))
 
 
 def update_deal(conn: Connection, ctx: Context, id: int, data: DealPatch) -> dict:
@@ -121,7 +122,7 @@ def update_deal(conn: Connection, ctx: Context, id: int, data: DealPatch) -> dic
             deal_repo.update(conn, id, {"probability": typed})
     elif values:
         deal_repo.update(conn, id, _stamped(ctx, values, new=False))
-    return deal_repo.get(conn, id, ctx.today())
+    return found(deal_repo.get(conn, id, ctx.today()))
 
 
 # ----- Activities -----------------------------------------------------------------
@@ -138,11 +139,11 @@ def create_activity(conn: Connection, ctx: Context, data: ActivityIn) -> dict:
     _need_link(values)
     _check_links(conn, values)
     if values["deal_id"] is not None and values["contact_id"] is None:
-        deal = deal_repo.get_raw(conn, values["deal_id"])
+        deal = found(deal_repo.get_raw(conn, values["deal_id"]))
         values["contact_id"] = deal["contact_id"]  # B7: link the deal's main contact
     values["occurred_at"] = _naive_utc(values["occurred_at"])
     id = activity_repo.insert(conn, _stamped(ctx, values, new=True))
-    return activity_repo.get(conn, id)
+    return found(activity_repo.get(conn, id))
 
 
 def _system_guard(activity: dict | None) -> dict:
@@ -162,13 +163,13 @@ def update_activity(conn: Connection, ctx: Context, id: int, data: ActivityPatch
         values["occurred_at"] = _naive_utc(values["occurred_at"])
     if values:
         activity_repo.update(conn, id, _stamped(ctx, values, new=False))
-    return activity_repo.get(conn, id)
+    return found(activity_repo.get(conn, id))
 
 
 def set_done(conn: Connection, ctx: Context, id: int, done: bool) -> dict:
     _system_guard(activity_repo.get(conn, id))
     activity_repo.update(conn, id, _stamped(ctx, {"done": done}, new=False))
-    return activity_repo.get(conn, id)
+    return found(activity_repo.get(conn, id))
 
 
 def delete_activity(conn: Connection, id: int) -> None:

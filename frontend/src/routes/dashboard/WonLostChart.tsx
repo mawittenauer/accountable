@@ -13,13 +13,32 @@ export function WonLostChart({ monthly }: { monthly: Dashboard['monthly'] }) {
     <ChartFrame
       title="Deals won and lost"
       className="panel col-span-5"
-      legend={<Legend items={[{ label: 'Won', color: STAGE_COLOR.won }, { label: 'Lost', color: STAGE_COLOR.lost }]} />}
+      legend={
+        <Legend
+          items={[
+            { label: 'Won', color: STAGE_COLOR.won },
+            { label: 'Lost', color: STAGE_COLOR.lost },
+          ]}
+        />
+      }
       chart={
         <div className="h-[250px]" role="img" aria-label="Deals won and lost by month, last 12 months">
           <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 500, height: 250 }}>
-            <BarChart data={data} stackOffset="sign" barCategoryGap="35%" maxBarSize={18} margin={{ top: 8, right: 4, bottom: 0, left: -20 }}>
+            <BarChart
+              data={data}
+              stackOffset="sign"
+              barCategoryGap="35%"
+              maxBarSize={18}
+              margin={{ top: 8, right: 4, bottom: 0, left: -20 }}
+            >
               <CartesianGrid vertical={false} stroke="rgb(7 59 76 / .08)" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: '#4F6B75', fontSize: 11, fontFamily: 'JetBrains Mono' }} dy={6} />
+              <XAxis
+                dataKey="label"
+                tickLine={false}
+                axisLine={false}
+                tick={{ fill: '#4F6B75', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                dy={6}
+              />
               <YAxis
                 domain={[-top, top]}
                 allowDecimals={false}
@@ -45,8 +64,22 @@ export function WonLostChart({ monthly }: { monthly: Dashboard['monthly'] }) {
                   );
                 }}
               />
-              <Bar dataKey="won" name="Won" stackId="a" fill={STAGE_COLOR.won} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-              <Bar dataKey="lost" name="Lost" stackId="a" fill={STAGE_COLOR.lost} radius={[0, 0, 4, 4]} isAnimationActive={false} />
+              <Bar
+                dataKey="won"
+                name="Won"
+                stackId="a"
+                fill={STAGE_COLOR.won}
+                radius={[4, 4, 0, 0]}
+                isAnimationActive={false}
+              />
+              <Bar
+                dataKey="lost"
+                name="Lost"
+                stackId="a"
+                fill={STAGE_COLOR.lost}
+                radius={[0, 0, 4, 4]}
+                isAnimationActive={false}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>

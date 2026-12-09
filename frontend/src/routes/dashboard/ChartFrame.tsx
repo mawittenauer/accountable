@@ -58,7 +58,9 @@ export function Legend({ items, dark }: { items: { label: string; color: string 
 
 export function FigureTable({ head, rows, dark }: { head: string[]; rows: ReactNode[][]; dark?: boolean }) {
   return (
-    <table className={`data-table ${dark ? 'text-white [&_th]:text-sea-mist/80 [&_td]:shadow-[0_-1px_0_rgb(205_216_219/.15)]' : ''}`}>
+    <table
+      className={`data-table ${dark ? 'text-white [&_th]:text-sea-mist/80 [&_td]:shadow-[0_-1px_0_rgb(205_216_219/.15)]' : ''}`}
+    >
       <thead>
         <tr>
           {head.map((h, i) => (
@@ -86,4 +88,7 @@ export function FigureTable({ head, rows, dark }: { head: string[]; rows: ReactN
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const monthName = (ym: string) => MONTHS[Number(ym.slice(5, 7)) - 1];
 export const monthLong = (ym: string) =>
-  new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1).toLocaleDateString('en-GB', {
+    month: 'long',
+    year: 'numeric',
+  });

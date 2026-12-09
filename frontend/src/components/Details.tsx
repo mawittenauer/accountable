@@ -28,7 +28,19 @@ export function RecordActions({ noun, onEdit, onDelete }: { noun: string; onEdit
   );
 }
 
-export function Panel({ title, sub, action, children, className = '' }: { title: string; sub?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({
+  title,
+  sub,
+  action,
+  children,
+  className = '',
+}: {
+  title: string;
+  sub?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <section className={`panel ${className}`} aria-label={title}>
       <div className="panel-head">

@@ -6,13 +6,16 @@ import { useSaveRecord } from '../../api/hooks';
 import type { Contact } from '../../api/types';
 import { STATUS_LABEL, STATUSES, type Status } from '../../lib/stages';
 import { ComboBox } from '../ComboBox';
-import { blankToNull, errorOf, Field, FormShell, inputProps, showServerErrors } from './common';
+import { blankToNull, errorOf, Field, FormShell, inputProps, link, showServerErrors } from './common';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter a name'),
-  email: z.string().trim().refine((v) => !v || EMAIL_RE.test(v), 'Enter an email address like name@example.com'),
+  email: z
+    .string()
+    .trim()
+    .refine((v) => !v || EMAIL_RE.test(v), 'Enter an email address like name@example.com'),
   phone: z.string(),
   job_title: z.string(),
   status: z.enum(STATUSES),
@@ -21,6 +24,22 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 export type ContactDefaults = { organization_id?: number; organization_name?: string; status?: Status };
+
+function initialValues(record: Contact | null | undefined, defaults: ContactDefaults): Values {
+  return {
+    name: record?.name ?? '',
+    email: record?.email ?? '',
+    phone: record?.phone ?? '',
+    job_title: record?.job_title ?? '',
+    status: record?.status ?? defaults.status ?? 'lead',
+    organization: link(
+      record?.organization_id,
+      record?.organization_name,
+      defaults.organization_id,
+      defaults.organization_name,
+    ),
+  };
+}
 
 export function ContactForm({
   record,
@@ -31,20 +50,7 @@ export function ContactForm({
   defaults?: ContactDefaults;
   onDone: (saved?: Contact) => void;
 }) {
-  const form = useForm<Values>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      name: record?.name ?? '',
-      email: record?.email ?? '',
-      phone: record?.phone ?? '',
-      job_title: record?.job_title ?? '',
-      status: record?.status ?? defaults?.status ?? 'lead',
-      organization: {
-        id: record?.organization_id ?? defaults?.organization_id ?? null,
-        name: record?.organization_name ?? defaults?.organization_name ?? null,
-      },
-    },
-  });
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: initialValues(record, defaults ?? {}) });
   const save = useSaveRecord<Contact>('contacts');
   const submit = form.handleSubmit(async (v) => {
     try {
@@ -66,9 +72,14 @@ export function ContactForm({
     }
   });
   return (
-    <FormShell onSubmit={submit} onCancel={() => onDone()} saving={save.isPending} saveLabel={record ? 'Save changes' : 'Add contact'}>
+    <FormShell
+      onSubmit={submit}
+      onCancel={() => onDone()}
+      saving={save.isPending}
+      saveLabel={record ? 'Save changes' : 'Add contact'}
+    >
       <Field label="Name" name="name" required error={errorOf(form, 'name')}>
-        <input {...inputProps(form, 'name', true)} autoFocus autoComplete="off" />
+        <input {...inputProps(form, 'name', true)} autoComplete="off" />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Email" name="email" error={errorOf(form, 'email')}>

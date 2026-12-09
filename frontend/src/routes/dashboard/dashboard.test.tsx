@@ -13,7 +13,15 @@ const months = Array.from({ length: 12 }, (_, i) => ({
   to_date: i === 11,
 }));
 
-const activity = { contact_id: 2, contact_name: 'Lena Moreau', deal_id: 3, deal_name: 'Compliance reporting', done: false, meta: null, occurred_at: '2026-12-07T09:00:00' };
+const activity = {
+  contact_id: 2,
+  contact_name: 'Lena Moreau',
+  deal_id: 3,
+  deal_name: 'Compliance reporting',
+  done: false,
+  meta: null,
+  occurred_at: '2026-12-07T09:00:00',
+};
 
 const DATA: Data = {
   today: '2026-12-07',
@@ -35,14 +43,41 @@ const DATA: Data = {
     { stage: 'negotiation', count: 5, value: 271000, expected: 173800 },
   ],
   follow_ups: {
-    overdue: [{ ...activity, id: 10, kind: 'email', description: 'Send revised pricing', follow_up_date: '2026-11-30', days: -7 }],
-    upcoming: [{ ...activity, id: 11, kind: 'call', description: 'Book site visit', follow_up_date: '2026-12-11', days: 4 }],
+    overdue: [
+      {
+        ...activity,
+        id: 10,
+        kind: 'email',
+        description: 'Send revised pricing',
+        follow_up_date: '2026-11-30',
+        days: -7,
+      },
+    ],
+    upcoming: [
+      { ...activity, id: 11, kind: 'call', description: 'Book site visit', follow_up_date: '2026-12-11', days: 4 },
+    ],
     overdue_count: 1,
     upcoming_count: 1,
   },
   recent: [
-    { ...activity, id: 20, kind: 'stage_change', description: 'Moved from Proposal to Negotiation', deal_name: 'Risk dashboard', follow_up_date: null },
-    { ...activity, id: 21, kind: 'status_change', description: 'Became a customer', contact_name: 'Ravi Chen', deal_id: null, deal_name: null, follow_up_date: null },
+    {
+      ...activity,
+      id: 20,
+      kind: 'stage_change',
+      description: 'Moved from Proposal to Negotiation',
+      deal_name: 'Risk dashboard',
+      follow_up_date: null,
+    },
+    {
+      ...activity,
+      id: 21,
+      kind: 'status_change',
+      description: 'Became a customer',
+      contact_name: 'Ravi Chen',
+      deal_id: null,
+      deal_name: null,
+      follow_up_date: null,
+    },
   ],
 };
 
@@ -114,13 +149,16 @@ test('recent activity includes system entries, worded for the dashboard', async 
   expect(within(panel).getByText('Ravi Chen became a customer')).toBeInTheDocument();
 });
 
-test.each(['Revenue won, last 12 months', 'Pipeline funnel', 'Deals won and lost', 'Open by stage'])('%s has a table view', async (name) => {
-  const user = userEvent.setup();
-  setup();
-  const panel = await screen.findByRole('region', { name });
-  await user.click(within(panel).getByRole('button', { name: 'Table' }));
-  const table = within(panel).getByRole('table');
-  expect(within(table).getAllByRole('row').length).toBeGreaterThan(4);
-  if (name.startsWith('Revenue')) expect(table).toHaveTextContent('October 2026$94,0004');
-  if (name === 'Deals won and lost') expect(table).toHaveTextContent('December 2026');
-});
+test.each(['Revenue won, last 12 months', 'Pipeline funnel', 'Deals won and lost', 'Open by stage'])(
+  '%s has a table view',
+  async (name) => {
+    const user = userEvent.setup();
+    setup();
+    const panel = await screen.findByRole('region', { name });
+    await user.click(within(panel).getByRole('button', { name: 'Table' }));
+    const table = within(panel).getByRole('table');
+    expect(within(table).getAllByRole('row').length).toBeGreaterThan(4);
+    if (name.startsWith('Revenue')) expect(table).toHaveTextContent('October 2026$94,0004');
+    if (name === 'Deals won and lost') expect(table).toHaveTextContent('December 2026');
+  },
+);

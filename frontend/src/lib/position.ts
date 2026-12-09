@@ -1,5 +1,6 @@
 /** Where a dropped card goes, and the board worked out in the browser for instant updates (B6, B14). */
 
+import { arrayMove } from '@dnd-kit/sortable';
 import type { Board, Column, Deal, Totals } from '../api/types';
 import { isOpen, PROBABILITY, type Stage } from './stages';
 
@@ -80,4 +81,48 @@ export function confirmMove(board: Board, deal: Deal, totals: Totals): Board {
     return { ...column, deals, ...columnFigures(deals) };
   });
   return { ...board, columns, totals };
+}
+
+/** The card ids shown in each column. */
+export type Lists = Record<Stage, number[]>;
+
+/** While dragging across columns, the card's space leaves `from` and opens in `to`, at the card it is over. */
+export function moveBetweenLists(lists: Lists, id: number, from: Stage, to: Stage, overId: number | string): Lists {
+  const target = [...lists[to]];
+  const overIndex = target.indexOf(overId as number);
+  target.splice(overIndex >= 0 ? overIndex : target.length, 0, id);
+  return { ...lists, [from]: lists[from].filter((x) => x !== id), [to]: target };
+}
+
+/** Where a dropped card goes: its neighbours for the server, and its index in the full column. */
+export type Drop = { before_id: number | null; after_id: number | null; index: number };
+
+/**
+ * Plan a drop. `dragged` is the lists as they ended up during the drag; `shown` is the cards
+ * shown before it, after any quick filter. Returns null when the card is back where it was.
+ */
+export function planDrop(
+  board: Board,
+  dragged: Lists,
+  shown: Lists,
+  drop: { id: number; from: Stage; to: Stage; overId: number | string },
+): Drop | null {
+  const { id, from, to, overId } = drop;
+  let column = dragged[to];
+  const oldIndex = column.indexOf(id);
+  const overIndex = column.indexOf(overId as number);
+  if (oldIndex >= 0 && overIndex >= 0 && oldIndex !== overIndex) column = arrayMove(column, oldIndex, overIndex);
+  const { before_id, after_id } = neighbours(
+    column.filter((x) => x !== id),
+    column.indexOf(id),
+  );
+
+  // A quick filter can hide cards, so compare with the cards shown, not the full column, or a
+  // drop back in place would move the card past the hidden ones.
+  if (to === from && sameNeighbours(shown[to], id, before_id, after_id)) return null;
+
+  // The index in the full column (filters may hide cards), counted without the card.
+  const full = (board.columns.find((c) => c.stage === to)?.deals ?? []).map((d) => d.id).filter((x) => x !== id);
+  const index = before_id !== null ? full.indexOf(before_id) + 1 : after_id !== null ? full.indexOf(after_id) : 0;
+  return { before_id, after_id, index };
 }

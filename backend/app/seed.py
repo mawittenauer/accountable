@@ -8,6 +8,7 @@ always gives the same data and it always looks current.
 """
 
 import argparse
+import itertools
 import random
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
@@ -78,26 +79,94 @@ NOTES = {
 }
 
 JOB_TITLES = [
-    "Operations Director", "Head of Procurement", "Finance Manager", "CEO", "COO", "IT Manager",
-    "Office Manager", "Purchasing Lead", "General Manager", "Head of Sales", "CFO", "Project Manager",
-    "Facilities Manager", "Customer Service Lead", "Owner",
+    "Operations Director",
+    "Head of Procurement",
+    "Finance Manager",
+    "CEO",
+    "COO",
+    "IT Manager",
+    "Office Manager",
+    "Purchasing Lead",
+    "General Manager",
+    "Head of Sales",
+    "CFO",
+    "Project Manager",
+    "Facilities Manager",
+    "Customer Service Lead",
+    "Owner",
 ]
 
 DEAL_NAMES = {
-    "SaaS": ["Analytics add-on", "Annual licence renewal", "SSO integration", "Data warehouse sync",
-             "Team plan upgrade", "API access tier", "Reporting suite", "Platform migration"],
-    "Manufacturing": ["Line sensors", "ERP connector", "Quality audit tool", "Maintenance contract",
-                      "Shop floor tablets", "Inventory forecasting", "Safety training", "Packaging line upgrade"],
-    "Retail": ["POS refresh", "Loyalty programme", "Kiosk hardware", "Inventory forecasting",
-               "Seasonal staffing tool", "E-commerce connector", "Store Wi-Fi upgrade", "Gift card platform"],
-    "Healthcare": ["Clinic scheduling suite", "Patient portal", "Telehealth rollout", "Records migration",
-                   "Compliance reporting", "Staff rostering", "Front desk tablets", "Lab results integration"],
-    "Logistics": ["Warehouse scanners", "Fleet tracking pilot", "Route optimisation", "Cold chain sensors",
-                  "Depot Wi-Fi upgrade", "Driver app rollout", "Yard management", "Proof of delivery"],
-    "Finance": ["Risk dashboard", "Treasury sync", "Data room licences", "Payroll integration",
-                "Audit trail module", "Client onboarding portal", "Expense automation", "Reporting suite"],
-    "Hospitality": ["Hotel booking API", "Guest Wi-Fi upgrade", "Spa booking module", "Housekeeping app",
-                    "Staff training", "Revenue management", "Front desk tablets", "Loyalty programme"],
+    "SaaS": [
+        "Analytics add-on",
+        "Annual licence renewal",
+        "SSO integration",
+        "Data warehouse sync",
+        "Team plan upgrade",
+        "API access tier",
+        "Reporting suite",
+        "Platform migration",
+    ],
+    "Manufacturing": [
+        "Line sensors",
+        "ERP connector",
+        "Quality audit tool",
+        "Maintenance contract",
+        "Shop floor tablets",
+        "Inventory forecasting",
+        "Safety training",
+        "Packaging line upgrade",
+    ],
+    "Retail": [
+        "POS refresh",
+        "Loyalty programme",
+        "Kiosk hardware",
+        "Inventory forecasting",
+        "Seasonal staffing tool",
+        "E-commerce connector",
+        "Store Wi-Fi upgrade",
+        "Gift card platform",
+    ],
+    "Healthcare": [
+        "Clinic scheduling suite",
+        "Patient portal",
+        "Telehealth rollout",
+        "Records migration",
+        "Compliance reporting",
+        "Staff rostering",
+        "Front desk tablets",
+        "Lab results integration",
+    ],
+    "Logistics": [
+        "Warehouse scanners",
+        "Fleet tracking pilot",
+        "Route optimisation",
+        "Cold chain sensors",
+        "Depot Wi-Fi upgrade",
+        "Driver app rollout",
+        "Yard management",
+        "Proof of delivery",
+    ],
+    "Finance": [
+        "Risk dashboard",
+        "Treasury sync",
+        "Data room licences",
+        "Payroll integration",
+        "Audit trail module",
+        "Client onboarding portal",
+        "Expense automation",
+        "Reporting suite",
+    ],
+    "Hospitality": [
+        "Hotel booking API",
+        "Guest Wi-Fi upgrade",
+        "Spa booking module",
+        "Housekeeping app",
+        "Staff training",
+        "Revenue management",
+        "Front desk tablets",
+        "Loyalty programme",
+    ],
 }
 
 CALLS = [
@@ -230,8 +299,10 @@ class _Builder:
             chosen.append(self.rng.choice(months))
         out = []
         for start in chosen[:count]:
-            last = self.today if (start.year, start.month) == (self.today.year, self.today.month) else (
-                date(start.year + start.month // 12, start.month % 12 + 1, 1) - timedelta(days=1)
+            last = (
+                self.today
+                if (start.year, start.month) == (self.today.year, self.today.month)
+                else (date(start.year + start.month // 12, start.month % 12 + 1, 1) - timedelta(days=1))
             )
             out.append(start + timedelta(days=self.rng.randint(0, (last - start).days)))
         return out
@@ -276,6 +347,7 @@ class _Builder:
                     close = self.today + timedelta(days=self.rng.randint(5, 120))
                 end_day = self.today
             else:
+                assert close is not None, "closed deals are planned with their close date"
                 created_day = close - timedelta(days=self.rng.randint(20, 120))
                 end_day = close
 
@@ -307,6 +379,7 @@ class _Builder:
 
     def _path(self, stage: str, lost_from: str | None) -> list[str]:
         if stage == "lost":
+            assert lost_from is not None, "lost deals are planned with the stage they were lost from"
             reached = OPEN_STAGES[: OPEN_STAGES.index(lost_from) + 1]
             return [*reached, "lost"]
         if stage == "won":
@@ -320,7 +393,7 @@ class _Builder:
         span = max((end - start).days, steps)
         days = sorted(self.rng.sample(range(1, span + 1), steps)) if span >= steps else list(range(1, steps + 1))
         days[-1] = (end - start).days if deal["stage"] in ("won", "lost") else days[-1]
-        for (old, new), offset in zip(zip(path, path[1:]), days):
+        for (old, new), offset in zip(itertools.pairwise(path), days):
             when = _at(start + timedelta(days=offset), self.rng)
             if when.date() > self.today:
                 when = _at(self.today, self.rng).replace(hour=8)
@@ -421,10 +494,15 @@ class _Builder:
         later = sorted((a for a in self.activities if a["occurred_at"] > cutoff), key=lambda a: a["occurred_at"])
         if later:
             # Spread them evenly after the latest entry that stays put, so every order is kept.
-            floor = max((a["occurred_at"] for a in self.activities if a["occurred_at"] <= cutoff), default=cutoff - timedelta(hours=1))
+            floor = max(
+                (a["occurred_at"] for a in self.activities if a["occurred_at"] <= cutoff),
+                default=cutoff - timedelta(hours=1),
+            )
             step = (cutoff - floor) / (len(later) + 1)
             for i, a in enumerate(later, start=1):
-                a["occurred_at"] = (floor + step * i).replace(microsecond=0) if step >= timedelta(seconds=1) else floor + step * i
+                a["occurred_at"] = (
+                    (floor + step * i).replace(microsecond=0) if step >= timedelta(seconds=1) else floor + step * i
+                )
                 a["created_at"] = a["updated_at"] = a["occurred_at"]
         for row in (*self.orgs, *self.contacts, *self.deals):
             if row["created_at"] > cutoff:
@@ -469,9 +547,7 @@ def _insert(conn: Connection, data: dict[str, list[dict]]) -> None:
 
 
 def is_empty(conn: Connection) -> bool:
-    return all(
-        conn.execute(sa.select(sa.func.count()).select_from(t)).scalar_one() == 0 for _, t in TABLES
-    )
+    return all(conn.execute(sa.select(sa.func.count()).select_from(t)).scalar_one() == 0 for _, t in TABLES)
 
 
 def reset(size: Size = SAMPLE) -> None:

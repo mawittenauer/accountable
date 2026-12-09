@@ -1,14 +1,14 @@
 """The database engine, the SQLite pragmas and the transaction helper."""
 
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
 import sqlalchemy as sa
+from sqlalchemy import event
 from sqlalchemy.engine import Connection, Engine
 
 from . import config
-
 
 _engines: dict[str, Engine] = {}
 
@@ -21,7 +21,7 @@ def _engine_for(url: str) -> Engine:
     engine = sa.create_engine(url)
     if engine.dialect.name == "sqlite":
 
-        @sa.event.listens_for(engine, "connect")
+        @event.listens_for(engine, "connect")
         def _pragmas(dbapi_conn, _record) -> None:  # the one SQLite-only part
             cur = dbapi_conn.cursor()
             cur.execute("PRAGMA foreign_keys=ON")
@@ -46,7 +46,7 @@ def dispose_engines() -> None:
 
 
 @contextmanager
-def transaction(conn: Connection) -> Iterator[Connection]:
+def transaction(conn: Connection) -> Generator[Connection]:
     """Run a block as one transaction, committed before the API responds (N2)."""
     if conn.in_transaction():
         conn.commit()

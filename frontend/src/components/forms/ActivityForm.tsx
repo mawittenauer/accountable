@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FileText, Mail, Phone } from 'lucide-react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { useSaveRecord } from '../../api/hooks';
 import type { Activity } from '../../api/types';
 import { parseUtc } from '../../lib/format';
 import { ComboBox } from '../ComboBox';
-import { errorOf, Field, FormShell, inputProps, showServerErrors } from './common';
+import { errorOf, Field, FormShell, inputProps, link, showServerErrors } from './common';
 
 const KINDS = [
   { value: 'note', label: 'Note', icon: FileText },
@@ -27,7 +27,10 @@ const schema = z
     contact: ref,
     deal: ref,
   })
-  .refine((v) => v.contact.id !== null || v.deal.id !== null, { message: 'Choose a contact or a deal', path: ['contact'] });
+  .refine((v) => v.contact.id !== null || v.deal.id !== null, {
+    message: 'Choose a contact or a deal',
+    path: ['contact'],
+  });
 type Values = z.infer<typeof schema>;
 
 export type ActivityDefaults = { contact_id?: number; contact_name?: string; deal_id?: number; deal_name?: string };
@@ -36,6 +39,18 @@ export type ActivityDefaults = { contact_id?: number; contact_name?: string; dea
 function localInput(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function initialValues(record: Activity | null | undefined, defaults: ActivityDefaults): Values {
+  return {
+    kind: (record?.kind as Values['kind']) ?? 'call',
+    description: record?.description ?? '',
+    occurred_at: localInput(record ? parseUtc(record.occurred_at) : new Date()),
+    follow_up_date: record?.follow_up_date ?? '',
+    done: record?.done ?? false,
+    contact: link(record?.contact_id, record?.contact_name, defaults.contact_id, defaults.contact_name),
+    deal: link(record?.deal_id, record?.deal_name, defaults.deal_id, defaults.deal_name),
+  };
 }
 
 export function ActivityForm({
@@ -47,20 +62,9 @@ export function ActivityForm({
   defaults?: ActivityDefaults;
   onDone: (saved?: Activity) => void;
 }) {
-  const form = useForm<Values>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      kind: (record?.kind as Values['kind']) ?? 'call',
-      description: record?.description ?? '',
-      occurred_at: localInput(record ? parseUtc(record.occurred_at) : new Date()),
-      follow_up_date: record?.follow_up_date ?? '',
-      done: record?.done ?? false,
-      contact: { id: record?.contact_id ?? defaults?.contact_id ?? null, name: record?.contact_name ?? defaults?.contact_name ?? null },
-      deal: { id: record?.deal_id ?? defaults?.deal_id ?? null, name: record?.deal_name ?? defaults?.deal_name ?? null },
-    },
-  });
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: initialValues(record, defaults ?? {}) });
   const save = useSaveRecord<Activity>('activities');
-  const followUp = form.watch('follow_up_date');
+  const followUp = useWatch({ control: form.control, name: 'follow_up_date' });
   const submit = form.handleSubmit(async (v) => {
     try {
       const saved = await save.mutateAsync({
@@ -81,17 +85,30 @@ export function ActivityForm({
       showServerErrors(form, e);
     }
   });
-  const kind = form.watch('kind');
+  const kind = useWatch({ control: form.control, name: 'kind' });
   const linkError = errorOf(form, 'contact') ?? errorOf(form, 'contact_id' as never);
   return (
-    <FormShell onSubmit={submit} onCancel={() => onDone()} saving={save.isPending} saveLabel={record ? 'Save changes' : 'Log activity'}>
+    <FormShell
+      onSubmit={submit}
+      onCancel={() => onDone()}
+      saving={save.isPending}
+      saveLabel={record ? 'Save changes' : 'Log activity'}
+    >
       <fieldset className="field m-0 border-0 p-0">
         <legend className="mb-1.5 text-[12.5px] font-semibold">
-          Type<span className="req" aria-hidden>*</span>
+          Type
+          <span className="req" aria-hidden>
+            *
+          </span>
         </legend>
         <div className="flex gap-2" role="radiogroup" aria-label="Type">
           {KINDS.map(({ value, label, icon: Icon }) => (
-            <label key={value} className="chip cursor-pointer" aria-pressed={kind === value} style={{ boxShadow: 'inset 0 0 0 1px rgb(7 59 76 / .15)' }}>
+            <label
+              key={value}
+              className="chip cursor-pointer"
+              aria-pressed={kind === value}
+              style={{ boxShadow: 'inset 0 0 0 1px rgb(7 59 76 / .15)' }}
+            >
               <input type="radio" value={value} {...form.register('kind')} className="sr-only" />
               <Icon size={14} aria-hidden /> {label}
             </label>
@@ -99,7 +116,7 @@ export function ActivityForm({
         </div>
       </fieldset>
       <Field label="What happened" name="description" required error={errorOf(form, 'description')}>
-        <textarea {...inputProps(form, 'description', true)} autoFocus rows={3} />
+        <textarea {...inputProps(form, 'description', true)} data-autofocus rows={3} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="When" name="occurred_at" required error={errorOf(form, 'occurred_at')}>

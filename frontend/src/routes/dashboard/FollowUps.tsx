@@ -19,7 +19,9 @@ export function FollowUps({ followUps }: { followUps: Dashboard['follow_ups'] })
         </span>
       </div>
       {rows.length === 0 ? (
-        <EmptyState title="Nothing to follow up.">Add a follow-up date when you log an activity, and it shows here.</EmptyState>
+        <EmptyState title="Nothing to follow up.">
+          Add a follow-up date when you log an activity, and it shows here.
+        </EmptyState>
       ) : (
         <table className="data-table">
           <thead>
@@ -57,9 +59,23 @@ export function FollowUps({ followUps }: { followUps: Dashboard['follow_ups'] })
                       {a.description}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap">{a.contact_id && <Link to={`/contacts/${a.contact_id}`} className="hover:underline">{a.contact_name}</Link>}</td>
-                  <td className="whitespace-nowrap">{a.deal_id && <Link to={`/deals/${a.deal_id}`} className="hover:underline">{a.deal_name}</Link>}</td>
-                  <td className={`r num whitespace-nowrap ${due.overdue ? 'font-semibold text-raspberry-deep' : ''}`}>{due.text}</td>
+                  <td className="whitespace-nowrap">
+                    {a.contact_id && (
+                      <Link to={`/contacts/${a.contact_id}`} className="hover:underline">
+                        {a.contact_name}
+                      </Link>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap">
+                    {a.deal_id && (
+                      <Link to={`/deals/${a.deal_id}`} className="hover:underline">
+                        {a.deal_name}
+                      </Link>
+                    )}
+                  </td>
+                  <td className={`r num whitespace-nowrap ${due.overdue ? 'font-semibold text-raspberry-deep' : ''}`}>
+                    {due.text}
+                  </td>
                 </tr>
               );
             })}

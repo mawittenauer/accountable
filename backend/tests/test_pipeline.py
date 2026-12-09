@@ -44,7 +44,9 @@ def test_won_and_lost_show_only_the_last_90_days(client, make):
 def test_cards_carry_what_the_board_shows(client, make):
     org = make.org("Acme")
     ada = make.contact("Ada Lovelace")
-    make.deal("Card", stage="proposal", value=1234, organization_id=org["id"], contact_id=ada["id"], close_date="2026-12-01")
+    make.deal(
+        "Card", stage="proposal", value=1234, organization_id=org["id"], contact_id=ada["id"], close_date="2026-12-01"
+    )
     _, cols = board(client)
     card = cols["proposal"]["deals"][0]
     assert card["organization_name"] == "Acme" and card["contact_name"] == "Ada Lovelace"

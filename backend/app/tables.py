@@ -97,9 +97,7 @@ activities = sa.Table(
     sa.Column("done", sa.Boolean, nullable=False, server_default=sa.false()),
     sa.Column("meta", sa.JSON),
     *_timestamps(),
-    sa.CheckConstraint(
-        "kind IN ('note', 'call', 'email', 'stage_change', 'status_change')", name="kind"
-    ),
+    sa.CheckConstraint("kind IN ('note', 'call', 'email', 'stage_change', 'status_change')", name="kind"),
     sa.CheckConstraint("contact_id IS NOT NULL OR deal_id IS NOT NULL", name="linked"),
 )
 
@@ -113,7 +111,5 @@ sa.Index(
     "ix_activities_open_follow_ups",
     activities.c.follow_up_date,
     sqlite_where=sa.and_(activities.c.done == sa.false(), activities.c.follow_up_date.is_not(None)),
-    postgresql_where=sa.and_(
-        activities.c.done == sa.false(), activities.c.follow_up_date.is_not(None)
-    ),
+    postgresql_where=sa.and_(activities.c.done == sa.false(), activities.c.follow_up_date.is_not(None)),
 )

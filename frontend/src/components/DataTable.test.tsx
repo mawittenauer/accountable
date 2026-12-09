@@ -5,7 +5,15 @@ import { mockApi, renderWithApp } from '../test/render';
 import { DataTable, SEARCH_DELAY_MS, TableSearch, type Col } from './DataTable';
 
 const org = (id: number, name: string): Organization => ({
-  id, name, website: null, industry: 'Retail', notes: null, contact_count: 0, deal_count: 0, created_at: '', updated_at: '',
+  id,
+  name,
+  website: null,
+  industry: 'Retail',
+  notes: null,
+  contact_count: 0,
+  deal_count: 0,
+  created_at: '',
+  updated_at: '',
 });
 
 const columns: Col<Organization>[] = [

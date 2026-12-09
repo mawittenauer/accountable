@@ -129,7 +129,14 @@ export function DataTable<T extends { id: number; name: string }>({
 }: Props<T>) {
   const navigate = useNavigate();
   const p = useTableParams(defaultSort, defaultDir);
-  const params: ListParams = { q: p.q || undefined, sort: p.sort, dir: p.dir, page: p.page, page_size: PAGE_SIZE, ...extraParams };
+  const params: ListParams = {
+    q: p.q || undefined,
+    sort: p.sort,
+    dir: p.dir,
+    page: p.page,
+    page_size: PAGE_SIZE,
+    ...extraParams,
+  };
   const { data, isLoading, isError, error } = useList<T>(kind, params);
   const rows = useMemo(() => data?.items ?? [], [data]);
 
@@ -140,7 +147,13 @@ export function DataTable<T extends { id: number; name: string }>({
       helper.display({
         id: 'menu',
         header: '',
-        cell: ({ row }) => <RowMenu name={row.original.name} onEdit={() => onEdit(row.original)} onDelete={() => onDelete(row.original)} />,
+        cell: ({ row }) => (
+          <RowMenu
+            name={row.original.name}
+            onEdit={() => onEdit(row.original)}
+            onDelete={() => onDelete(row.original)}
+          />
+        ),
       }),
     ],
     [columns, helper, onEdit, onDelete],
@@ -215,10 +228,15 @@ export function DataTable<T extends { id: number; name: string }>({
                             onClick={() => toggleSort(col.sort!)}
                           >
                             {col.header}
-                            {sorted && (p.dir === 'asc' ? <ArrowUp size={12} aria-hidden /> : <ArrowDown size={12} aria-hidden />)}
+                            {sorted &&
+                              (p.dir === 'asc' ? (
+                                <ArrowUp size={12} aria-hidden />
+                              ) : (
+                                <ArrowDown size={12} aria-hidden />
+                              ))}
                           </button>
                         ) : (
-                          col?.header ?? <span className="sr-only">Actions</span>
+                          (col?.header ?? <span className="sr-only">Actions</span>)
                         )}
                       </th>
                     );

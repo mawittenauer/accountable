@@ -45,7 +45,12 @@ export function ConfirmDelete({
           <p className="muted mt-2 text-[13px]">This can’t be undone.</p>
           <div className="mt-5 flex justify-end gap-2">
             <Dialog.Close className="btn">Cancel</Dialog.Close>
-            <button type="button" className="btn btn-danger" onClick={confirm} disabled={!impact.data || remove.isPending}>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={confirm}
+              disabled={!impact.data || remove.isPending}
+            >
               {remove.isPending ? 'Deleting…' : `Delete ${noun}`}
             </button>
           </div>

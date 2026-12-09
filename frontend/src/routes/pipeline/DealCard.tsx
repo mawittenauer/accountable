@@ -49,7 +49,7 @@ export function CardBody({ deal, today, lifted = false }: { deal: Deal; today: s
 
 export function DealCard({ deal, today, column }: { deal: Deal; today: string; column: Deal['stage'] }) {
   const navigate = useNavigate();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: deal.id,
     data: { stage: deal.stage },
   });
@@ -57,26 +57,34 @@ export function DealCard({ deal, today, column }: { deal: Deal; today: string; c
   if (isDragging) {
     // Where the card will land: a tinted space in the column's colour.
     return (
-      <li ref={setNodeRef} style={{ ...style, height: 58, background: `${STAGE_COLOR[column]}1F` }} className="rounded-[10px]" aria-hidden />
+      <li
+        ref={setNodeRef}
+        style={{ ...style, height: 58, background: `${STAGE_COLOR[column]}1F` }}
+        className="rounded-[10px]"
+        aria-hidden
+      />
     );
   }
+  // The list item stays a list item; the card inside it is the button you drag or open.
   return (
-    <li
-      ref={setNodeRef}
-      style={style}
-      {...attributes}
-      {...listeners}
-      aria-roledescription="deal card"
-      aria-label={`${deal.name}${deal.is_late ? ', late' : ''}`}
-      data-deal-id={deal.id}
-      className="cursor-grab touch-none rounded-[10px] outline-none focus-visible:outline-2 focus-visible:outline-cerulean-deep"
-      onClick={() => navigate(`/deals/${deal.id}`)}
-      onKeyDown={(e) => {
-        listeners?.onKeyDown?.(e);
-        if (e.key === 'Enter' && !e.defaultPrevented) navigate(`/deals/${deal.id}`);
-      }}
-    >
-      <CardBody deal={deal} today={today} />
+    <li ref={setNodeRef} style={style} data-deal-id={deal.id}>
+      <div
+        ref={setActivatorNodeRef}
+        {...attributes}
+        {...listeners}
+        role="button"
+        tabIndex={0}
+        aria-roledescription="deal card"
+        aria-label={`${deal.name}${deal.is_late ? ', late' : ''}`}
+        className="cursor-grab touch-none rounded-[10px] outline-none focus-visible:outline-2 focus-visible:outline-cerulean-deep"
+        onClick={() => navigate(`/deals/${deal.id}`)}
+        onKeyDown={(e) => {
+          listeners?.onKeyDown?.(e);
+          if (e.key === 'Enter' && !e.defaultPrevented) navigate(`/deals/${deal.id}`);
+        }}
+      >
+        <CardBody deal={deal} today={today} />
+      </div>
     </li>
   );
 }

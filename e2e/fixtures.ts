@@ -73,7 +73,7 @@ export async function dragWithMouse(page: Page, from: Locator, to: Locator, wher
  */
 export async function dragWithKeyboard(page: Page, from: Locator, keys: string[]) {
   const id = await from.getAttribute('data-deal-id');
-  await from.focus();
+  await from.getByRole('button').focus();
   await page.keyboard.press('Space');
   // dnd-kit says "Picked up…", then at once "…was moved over…"; a previous drag ends with "…dropped…".
   await expect(page.locator('[id^="DndLiveRegion"]')).toHaveText(

@@ -9,7 +9,15 @@ export function matches(filter: QuickFilter, deal: Deal, today: string): boolean
   return true;
 }
 
-export function QuickFilters({ value, onChange, lateCount }: { value: QuickFilter; onChange: (f: QuickFilter) => void; lateCount: number }) {
+export function QuickFilters({
+  value,
+  onChange,
+  lateCount,
+}: {
+  value: QuickFilter;
+  onChange: (f: QuickFilter) => void;
+  lateCount: number;
+}) {
   const chips: { id: QuickFilter; label: string }[] = [
     { id: 'all', label: 'All open deals' },
     { id: 'late', label: `Late only · ${lateCount}` },
@@ -20,14 +28,21 @@ export function QuickFilters({ value, onChange, lateCount }: { value: QuickFilte
     <div className="mb-3.5 flex items-center gap-2">
       <div role="group" aria-label="Quick filters" className="flex gap-2">
         {chips.map((c) => (
-          <button key={c.id} type="button" className="chip" aria-pressed={value === c.id} onClick={() => onChange(value === c.id ? 'all' : c.id)}>
+          <button
+            key={c.id}
+            type="button"
+            className="chip"
+            aria-pressed={value === c.id}
+            onClick={() => onChange(value === c.id ? 'all' : c.id)}
+          >
             {c.id === 'late' && <span className="dot bg-raspberry" aria-hidden />}
             {c.label}
           </button>
         ))}
       </div>
       <p className="muted ml-auto text-[12px]">
-        Drag cards to change stage · <kbd>Space</kbd> to pick up with the keyboard, arrows to move, <kbd>Space</kbd> to drop
+        Drag cards to change stage · <kbd>Space</kbd> to pick up with the keyboard, arrows to move, <kbd>Space</kbd> to
+        drop
       </p>
     </div>
   );

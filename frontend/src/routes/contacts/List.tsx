@@ -11,7 +11,10 @@ export function ContactList() {
   const dialogs = useDialogs();
   const p = useTableParams('name');
   const status = (STATUSES as readonly string[]).includes(p.get('status') ?? '') ? (p.get('status') as Status) : null;
-  const add = useCallback(() => dialogs.open({ kind: 'contacts', defaults: status ? { status } : undefined }), [dialogs, status]);
+  const add = useCallback(
+    () => dialogs.open({ kind: 'contacts', defaults: status ? { status } : undefined }),
+    [dialogs, status],
+  );
   const edit = useCallback((record: Contact) => dialogs.open({ kind: 'contacts', record }), [dialogs]);
   const remove = useCallback((r: Contact) => dialogs.confirmDelete({ kind: 'contacts', id: r.id }), [dialogs]);
   const columns = useMemo<Col<Contact>[]>(
@@ -21,7 +24,12 @@ export function ContactList() {
         id: 'organization',
         header: 'Organization',
         sort: 'organization',
-        cell: (c) => c.organization_id && <Link to={`/organizations/${c.organization_id}`} className="hover:underline">{c.organization_name}</Link>,
+        cell: (c) =>
+          c.organization_id && (
+            <Link to={`/organizations/${c.organization_id}`} className="hover:underline">
+              {c.organization_name}
+            </Link>
+          ),
       },
       { id: 'job_title', header: 'Job title', sort: 'job_title', cell: (c) => c.job_title },
       { id: 'email', header: 'Email', sort: 'email', cell: (c) => c.email },
@@ -33,7 +41,13 @@ export function ContactList() {
   const filters = (
     <div role="group" aria-label="Filter by status" className="flex gap-2">
       {[null, ...STATUSES].map((s) => (
-        <button key={s ?? 'all'} type="button" className="chip" aria-pressed={status === s} onClick={() => p.set({ status: s })}>
+        <button
+          key={s ?? 'all'}
+          type="button"
+          className="chip"
+          aria-pressed={status === s}
+          onClick={() => p.set({ status: s })}
+        >
           {s ? STATUS_LABEL[s] : 'All'}
         </button>
       ))}

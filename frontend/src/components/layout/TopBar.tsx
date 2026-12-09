@@ -28,7 +28,11 @@ export function TopBar({ title, crumb, search = 'global', add, activityDefaults,
       <div className="ml-auto flex items-center gap-2">
         {search === 'global' ? <GlobalSearch /> : <TableSearch noun={search.table} />}
         {actions}
-        <button type="button" className="btn" onClick={() => dialogs.open({ kind: 'activities', defaults: activityDefaults })}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => dialogs.open({ kind: 'activities', defaults: activityDefaults })}
+        >
           <FileText aria-hidden /> Log activity
         </button>
         {add && (

@@ -23,7 +23,11 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
       title="Revenue won, last 12 months"
       legend={<Legend dark items={[{ label: 'Revenue won (USD)', color: LINE }]} />}
       chart={
-        <div className="h-[300px]" role="img" aria-label={`Revenue won by month. Peak ${monthLong(monthly[peak].month)}, ${money(monthly[peak].won_value)}.`}>
+        <div
+          className="h-[300px]"
+          role="img"
+          aria-label={`Revenue won by month. Peak ${monthLong(monthly[peak].month)}, ${money(monthly[peak].won_value)}.`}
+        >
           <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 800, height: 300 }}>
             <AreaChart data={data} margin={{ top: 22, right: 24, bottom: 0, left: 4 }}>
               <defs>
@@ -33,7 +37,13 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
                 </linearGradient>
               </defs>
               <CartesianGrid vertical={false} stroke="rgb(205 216 219 / .12)" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'rgb(205 216 219 / .7)', fontSize: 11, fontFamily: 'JetBrains Mono' }} dy={6} />
+              <XAxis
+                dataKey="label"
+                tickLine={false}
+                axisLine={false}
+                tick={{ fill: 'rgb(205 216 219 / .7)', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                dy={6}
+              />
               <YAxis
                 tickLine={false}
                 axisLine={false}
@@ -56,15 +66,39 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
                   );
                 }}
               />
-              <Area type="linear" dataKey="won_value" stroke="none" fill="url(#revenue-fill)" isAnimationActive={false} activeDot={false} />
-              <Line type="linear" dataKey="done" stroke={LINE} strokeWidth={2} dot={false} activeDot={{ r: 5, fill: LINE, stroke: '#073B4C', strokeWidth: 2 }} isAnimationActive={false} connectNulls={false}>
+              <Area
+                type="linear"
+                dataKey="won_value"
+                stroke="none"
+                fill="url(#revenue-fill)"
+                isAnimationActive={false}
+                activeDot={false}
+              />
+              <Line
+                type="linear"
+                dataKey="done"
+                stroke={LINE}
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 5, fill: LINE, stroke: '#073B4C', strokeWidth: 2 }}
+                isAnimationActive={false}
+                connectNulls={false}
+              >
                 <LabelList
                   dataKey="done"
                   content={({ x, y, index }) =>
                     index === peak && peak !== last ? (
                       <g>
                         <circle cx={Number(x)} cy={Number(y)} r={4.5} fill={LINE} stroke="#073B4C" strokeWidth={2} />
-                        <text x={Number(x)} y={Number(y) - 11} textAnchor="middle" fill="#fff" fontSize={11} fontWeight={600} fontFamily="JetBrains Mono">
+                        <text
+                          x={Number(x)}
+                          y={Number(y) - 11}
+                          textAnchor="middle"
+                          fill="#fff"
+                          fontSize={11}
+                          fontWeight={600}
+                          fontFamily="JetBrains Mono"
+                        >
                           {compactMoney(monthly[peak].won_value)}
                         </text>
                       </g>
@@ -72,14 +106,30 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
                   }
                 />
               </Line>
-              <Line type="linear" dataKey="toDate" stroke={LINE} strokeWidth={2} strokeDasharray="5 5" dot={false} activeDot={{ r: 5, fill: LINE, stroke: '#073B4C', strokeWidth: 2 }} isAnimationActive={false}>
+              <Line
+                type="linear"
+                dataKey="toDate"
+                stroke={LINE}
+                strokeWidth={2}
+                strokeDasharray="5 5"
+                dot={false}
+                activeDot={{ r: 5, fill: LINE, stroke: '#073B4C', strokeWidth: 2 }}
+                isAnimationActive={false}
+              >
                 <LabelList
                   dataKey="toDate"
                   content={({ x, y, index }) =>
                     index === last ? (
                       <g>
                         <circle cx={Number(x)} cy={Number(y)} r={4.5} fill="#fff" stroke={LINE} strokeWidth={2} />
-                        <text x={Number(x) - 8} y={Number(y) + (rising ? -10 : 20)} textAnchor="end" fill="rgb(205 216 219 / .8)" fontSize={11} fontFamily="JetBrains Mono">
+                        <text
+                          x={Number(x) - 8}
+                          y={Number(y) + (rising ? -10 : 20)}
+                          textAnchor="end"
+                          fill="rgb(205 216 219 / .8)"
+                          fontSize={11}
+                          fontFamily="JetBrains Mono"
+                        >
                           to date
                         </text>
                       </g>
@@ -95,7 +145,11 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
         <FigureTable
           dark
           head={['Month', 'Revenue won (USD)', 'Deals won']}
-          rows={monthly.map((m) => [`${monthLong(m.month)}${m.to_date ? ' (to date)' : ''}`, money(m.won_value), m.won_count])}
+          rows={monthly.map((m) => [
+            `${monthLong(m.month)}${m.to_date ? ' (to date)' : ''}`,
+            money(m.won_value),
+            m.won_count,
+          ])}
         />
       }
     />

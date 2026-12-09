@@ -18,7 +18,10 @@ export function Funnel({ funnel }: { funnel: Dashboard['funnel'] }) {
       sub="Deals created in the last 12 months"
       className="panel col-span-4"
       chart={
-        <ol className="m-0 grid list-none grid-cols-[minmax(80px,auto)_1fr_auto] items-center gap-x-3 p-0" aria-label="Value that reached each stage">
+        <ol
+          className="m-0 grid list-none grid-cols-[minmax(80px,auto)_1fr_auto] items-center gap-x-3 p-0"
+          aria-label="Value that reached each stage"
+        >
           {funnel.map((f, i) => {
             const w = widths[i];
             const next = widths[i + 1] ?? w * 0.92;
@@ -26,13 +29,22 @@ export function Funnel({ funnel }: { funnel: Dashboard['funnel'] }) {
             const insetNext = (WIDTH - next) / 2;
             return (
               <li key={f.stage} className="contents">
-                <div className="text-[13px]" style={{ height: ROW + GAP, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <div
+                  className="text-[13px]"
+                  style={{ height: ROW + GAP, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
+                >
                   <span className="font-semibold">{STAGE_LABEL[f.stage]}</span>
                   <span className="num muted text-[12px]">{plural(f.count, 'deal')}</span>
                 </div>
                 <Tooltip.Root>
                   <Tooltip.Trigger asChild>
-                    <svg viewBox={`0 0 ${WIDTH} ${ROW}`} className="block h-[46px] w-full" preserveAspectRatio="none" tabIndex={0} aria-label={`${STAGE_LABEL[f.stage]}: ${money(f.value)}`}>
+                    <svg
+                      viewBox={`0 0 ${WIDTH} ${ROW}`}
+                      className="block h-[46px] w-full"
+                      preserveAspectRatio="none"
+                      tabIndex={0}
+                      aria-label={`${STAGE_LABEL[f.stage]}: ${money(f.value)}`}
+                    >
                       <polygon
                         points={`${inset},0 ${WIDTH - inset},0 ${WIDTH - insetNext},${ROW} ${insetNext},${ROW}`}
                         fill={STAGE_COLOR[f.stage]}

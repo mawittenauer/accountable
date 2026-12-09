@@ -61,7 +61,12 @@ export function fullDate(day: string): string {
 /** The exact time, for tooltips. */
 export function exactTime(value: string): string {
   return parseUtc(value).toLocaleString('en-GB', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 

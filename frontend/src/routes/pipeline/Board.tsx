@@ -13,7 +13,7 @@ import {
   type DragStartEvent,
   type KeyboardCoordinateGetter,
 } from '@dnd-kit/core';
-import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -24,13 +24,11 @@ import { SummaryBand, Figure } from '../../components/layout/SummaryBand';
 import { TopBar } from '../../components/layout/TopBar';
 import { useDialogs } from '../../components/RecordDialog';
 import { compactMoney, longDate } from '../../lib/format';
-import { applyMove, confirmMove, neighbours, sameNeighbours } from '../../lib/position';
+import { applyMove, confirmMove, moveBetweenLists, planDrop, type Lists } from '../../lib/position';
 import { OPEN_STAGES, STAGE_COLOR, STAGE_LABEL, STAGES, type Stage } from '../../lib/stages';
 import { Column } from './Column';
 import { CardBody } from './DealCard';
 import { matches, QuickFilters, type QuickFilter } from './QuickFilters';
-
-type Lists = Record<Stage, number[]>;
 
 /**
  * Where the pointer is wins: the lifted card is wider than the Won and Lost columns, so its
@@ -116,14 +114,7 @@ export function Board() {
     const from = stageOf(active.id);
     const to = stageOf(over.id);
     if (!from || !to || from === to) return;
-    setDragging((d) => {
-      if (!d) return d;
-      const source = d.lists[from].filter((x) => x !== active.id);
-      const target = [...d.lists[to]];
-      const overIndex = target.indexOf(over.id as number);
-      target.splice(overIndex >= 0 ? overIndex : target.length, 0, active.id as number);
-      return { ...d, lists: { ...d.lists, [from]: source, [to]: target } };
-    });
+    setDragging((d) => d && { ...d, lists: moveBetweenLists(d.lists, active.id as number, from, to, over.id) });
   };
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -133,21 +124,14 @@ export function Board() {
     const id = active.id as number;
     const to = stageOf(over.id);
     if (!to) return;
-    let column = state.lists[to];
-    const oldIndex = column.indexOf(id);
-    const overIndex = column.indexOf(over.id as number);
-    if (oldIndex >= 0 && overIndex >= 0 && oldIndex !== overIndex) column = arrayMove(column, oldIndex, overIndex);
-    const shown = column.filter((x) => x !== id);
-    const { before_id, after_id } = neighbours(shown, column.indexOf(id));
-
-    // Nothing changed: same column, same neighbours among the cards shown. A quick filter can
-    // hide cards, so compare with the shown list, not the full column, or a drop back in place
-    // would move the card past the hidden ones.
-    if (to === state.from && sameNeighbours(listsOf(board, filter, today)[to], id, before_id, after_id)) return;
-
-    // The index in the full column (filters may hide cards), counted without the card.
-    const full = board.columns.find((c) => c.stage === to)!.deals.map((d) => d.id).filter((x) => x !== id);
-    const index = before_id !== null ? full.indexOf(before_id) + 1 : after_id !== null ? full.indexOf(after_id) : 0;
+    const drop = planDrop(board, state.lists, listsOf(board, filter, today), {
+      id,
+      from: state.from,
+      to,
+      overId: over.id,
+    });
+    if (!drop) return; // back where it was
+    const { before_id, after_id, index } = drop;
 
     const snapshot = board;
     const deal = byId.get(id)!;
@@ -225,12 +209,16 @@ export function Board() {
         onDragCancel={() => setDragging(null)}
         accessibility={{
           screenReaderInstructions: {
-            draggable: 'To pick up a deal, press Space. Use the arrow keys to move it, Space to drop it, or Escape to cancel.',
+            draggable:
+              'To pick up a deal, press Space. Use the arrow keys to move it, Space to drop it, or Escape to cancel.',
           },
         }}
       >
         <div className="overflow-x-auto pb-2">
-          <div className="grid items-start gap-3" style={{ gridTemplateColumns: 'repeat(4, minmax(270px, 1fr)) 200px 200px' }}>
+          <div
+            className="grid items-start gap-3"
+            style={{ gridTemplateColumns: 'repeat(4, minmax(270px, 1fr)) 200px 200px' }}
+          >
             {STAGES.map((stage) => {
               const column = board.columns.find((c) => c.stage === stage)!;
               const deals = lists[stage].map((id) => byId.get(id)!).filter(Boolean);
@@ -246,7 +234,9 @@ export function Board() {
             })}
           </div>
         </div>
-        <DragOverlay dropAnimation={null}>{active ? <CardBody deal={active} today={today} lifted /> : null}</DragOverlay>
+        <DragOverlay dropAnimation={null}>
+          {active ? <CardBody deal={active} today={today} lifted /> : null}
+        </DragOverlay>
       </DndContext>
     </>
   );

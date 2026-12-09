@@ -109,7 +109,7 @@ These settle questions the requirements leave open. They keep the numbers they h
 accountable/
   package.json            npm scripts; workspaces: frontend
   pyproject.toml, uv.lock Python project (backend)
-  scripts/test.mjs        runs every test suite, then fails if any failed
+  scripts/                test.mjs (npm test) and check.mjs (npm run check): run every step, then fail if any failed
   backend/
     app/
       main.py             FastAPI app, routers, error shape, startup (migrate + seed if empty)
@@ -151,6 +151,7 @@ accountable/
 | Icons, toasts, dates | lucide-react, Sonner, date-fns |
 | Fonts | `@fontsource/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource/jetbrains-mono` |
 | Running both processes, cross-platform scripts | `concurrently`, `cross-env` |
+| Checks | Prettier; ESLint with `typescript-eslint`, `eslint-plugin-react-hooks` and `eslint-plugin-jsx-a11y`; ruff; ty; gitleaks; coverage from `@vitest/coverage-v8` and `pytest-cov`. TypeScript is pinned to 6.0, because `typescript-eslint` doesn't support TypeScript 7 yet. |
 
 ### Commands
 
@@ -159,7 +160,10 @@ accountable/
 | `npm run dev` | Runs `uv run uvicorn backend.app.main:app --reload --port 8000` and the Vite dev server together. Vite passes `/api` requests on to port 8000. |
 | `npm run seed` | Runs `uv run python -m backend.app.seed --reset`, which drops the data, runs the migrations and loads the sample data. |
 | `uv run python -m backend.app.seed --scale` | Loads the full-size data (1,250 organizations, 5,000 contacts, 2,000 deals, 20,000 activities) for speed tests and demos. |
-| `npm test` | Runs Vitest, then `uv run pytest`, then `playwright test`. It runs every suite even when one fails, then exits non-zero if any failed. Playwright starts the app itself, on its own ports, with a temporary database. |
+| `npm test` | Runs Vitest, then `uv run pytest`, then `playwright test`. It runs every suite even when one fails, then exits non-zero if any failed. Both unit suites fail below 80% coverage. Playwright starts the app itself, on its own ports, with a temporary database. |
+| `npm run check` | Formatting (Prettier, `ruff format`), linting (ESLint, `ruff check`, both with a complexity limit of 15), types (`tsc`, `ty`), secrets (gitleaks over the history and the working tree, allowing the git-ignored `.env`), then `npm test`. Runs every step, then exits non-zero if any failed. |
+| `npm run check:quick` | The same, without the end-to-end tests. |
+| `npm run format` | Fixes the formatting, with Prettier and `ruff format`. |
 
 ## 4. Design
 

@@ -5,8 +5,18 @@ import { mockApi, renderWithApp } from '../test/render';
 import { Timeline } from './Timeline';
 
 const entry = (over: Partial<Activity>): Activity => ({
-  id: 1, kind: 'note', description: 'x', occurred_at: '2026-12-05T10:00:00', contact_id: 2, contact_name: 'Ada',
-  deal_id: 3, deal_name: 'Fleet', follow_up_date: null, done: false, meta: null, ...over,
+  id: 1,
+  kind: 'note',
+  description: 'x',
+  occurred_at: '2026-12-05T10:00:00',
+  contact_id: 2,
+  contact_name: 'Ada',
+  deal_id: 3,
+  deal_name: 'Fleet',
+  follow_up_date: null,
+  done: false,
+  meta: null,
+  ...over,
 });
 
 const ENTRIES = [
@@ -59,7 +69,9 @@ test('the follow-up chip and Mark done show', async () => {
   expect(within(row('Done call')).queryByRole('button', { name: /Mark done/ })).toBeNull();
   expect(within(row('A note')).queryByTestId('follow-up')).toBeNull();
   await user.click(within(row('A call')).getByRole('button', { name: /Mark done/ }));
-  await waitFor(() => expect(calls.some((c) => c.method === 'PATCH' && c.url.pathname === '/api/activities/2/done')).toBe(true));
+  await waitFor(() =>
+    expect(calls.some((c) => c.method === 'PATCH' && c.url.pathname === '/api/activities/2/done')).toBe(true),
+  );
 });
 
 test('links go to the related records', async () => {

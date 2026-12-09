@@ -17,12 +17,19 @@ Read only the current change's folder, the one named after the branch you're on.
 
 A change that alters the product updates `docs/spec.md` to match. Update `docs/STATUS.md` when you finish a piece of work
 
-## Tests
+## Checks and tests
 
-Run `npm test` before calling any work done. It runs every suite, even when one fails, and exits non-zero if any failed:
+Run `npm run check` before calling any work done. It runs every check, even when one fails, and exits non-zero if any failed:
 
-- `npm run test:web`: frontend unit tests (Vitest)
-- `npm run test:api`: API tests, including the full-size speed tests (pytest)
-- `npm run e2e`: end-to-end tests in installed Chrome (Playwright), on their own ports and a temporary database
+- Formatting: Prettier (frontend) and `ruff format` (backend)
+- Linting: ESLint with the recommended TypeScript, React Hooks and accessibility rules (frontend) and `ruff check` (backend), both with a cyclomatic complexity limit of 15 per function
+- Types: `tsc` (frontend) and `ty` (backend)
+- Secrets: gitleaks over the git history and the working tree (the git-ignored `.env` is allowed)
+- `npm test`: every test suite, with unit test coverage of at least 80%
+  - `npm run test:web`: frontend unit tests (Vitest)
+  - `npm run test:api`: API tests, including the full-size speed tests (pytest)
+  - `npm run e2e`: end-to-end tests in installed Chrome (Playwright), on their own ports and a temporary database
 
-Fix any failure before finishing. The browser tests fail on any console error or warning.
+`npm run check:quick` runs the same checks without the end-to-end tests, for a faster loop. `npm run format` fixes the formatting.
+
+Fix any failure before finishing, without weakening a rule. If a rule doesn't suit this project, ask first. The browser tests fail on any console error or warning.

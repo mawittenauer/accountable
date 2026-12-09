@@ -6,7 +6,11 @@ import { ConfirmDelete } from './ConfirmDelete';
 
 const cases: [RecordKind, string, string][] = [
   ['organizations', 'Acme Ltd', 'Its 4 contacts and 2 deals will be kept without an organization.'],
-  ['contacts', 'Ada Lovelace', 'Their 2 deals will be kept with no main contact. 3 activities linked only to them will be deleted.'],
+  [
+    'contacts',
+    'Ada Lovelace',
+    'Their 2 deals will be kept with no main contact. 3 activities linked only to them will be deleted.',
+  ],
   ['deals', 'Fleet renewal', '5 activities will be deleted with it. Its 2 stage changes will go too.'],
 ];
 
@@ -15,7 +19,9 @@ test.each(cases)('shows the counts from the API for %s', async (kind, name, summ
   renderWithApp(<ConfirmDelete kind={kind} id={9} onClose={() => {}} />);
   expect(await screen.findByRole('heading', { name: `Delete ${name}?` })).toBeInTheDocument();
   expect(screen.getByTestId('delete-summary')).toHaveTextContent(summary);
-  expect(screen.getByRole('button', { name: `Delete ${kind === 'organizations' ? 'organization' : kind.slice(0, -1)}` })).toBeEnabled();
+  expect(
+    screen.getByRole('button', { name: `Delete ${kind === 'organizations' ? 'organization' : kind.slice(0, -1)}` }),
+  ).toBeEnabled();
 });
 
 test('deleting calls the API, then closes', async () => {

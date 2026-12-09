@@ -15,13 +15,20 @@ export function OpenByStage({ stages, expected }: { stages: Dashboard['open_by_s
         <Link to="/pipeline" className="block rounded-lg" aria-label="Open by stage. Open the pipeline">
           <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
             {stages.map((s) => (
-              <li key={s.stage} className="grid grid-cols-[96px_1fr_62px] items-center gap-2.5 text-[13px]" title={`${plural(s.count, 'deal')} · ${money(s.value)} USD`}>
+              <li
+                key={s.stage}
+                className="grid grid-cols-[96px_1fr_62px] items-center gap-2.5 text-[13px]"
+                title={`${plural(s.count, 'deal')} · ${money(s.value)} USD`}
+              >
                 <span className="flex items-center gap-[7px] font-semibold">
                   <span className="dot" style={{ background: STAGE_COLOR[s.stage] }} aria-hidden />
                   {STAGE_LABEL[s.stage]}
                 </span>
                 <span className="h-2 rounded bg-ink/6" aria-hidden>
-                  <span className="block h-full rounded" style={{ width: `${(s.value / max) * 100}%`, background: STAGE_COLOR[s.stage] }} />
+                  <span
+                    className="block h-full rounded"
+                    style={{ width: `${(s.value / max) * 100}%`, background: STAGE_COLOR[s.stage] }}
+                  />
                 </span>
                 <span className="num text-right text-[12px] font-semibold">{compactMoney(s.value)}</span>
               </li>
@@ -38,7 +45,12 @@ export function OpenByStage({ stages, expected }: { stages: Dashboard['open_by_s
           head={['Stage', 'Deals', 'Value (USD)', 'Expected (USD)']}
           rows={[
             ...stages.map((s) => [STAGE_LABEL[s.stage], s.count, money(s.value), money(s.expected)]),
-            ['All open', stages.reduce((n, s) => n + s.count, 0), money(stages.reduce((n, s) => n + s.value, 0)), money(expected)],
+            [
+              'All open',
+              stages.reduce((n, s) => n + s.count, 0),
+              money(stages.reduce((n, s) => n + s.value, 0)),
+              money(expected),
+            ],
           ]}
         />
       }

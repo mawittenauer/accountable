@@ -50,36 +50,37 @@ export function isSaveCombo(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey'
 
 const G_WINDOW_MS = 1500;
 
+/** The action for a single key, if it has one: `/`, `N` or `?`. */
+function singleKeyAction(key: string, actions: ShortcutActions): (() => void) | undefined {
+  if (key === '/') return actions.focusSearch;
+  if (key === 'n') return actions.add;
+  if (key === '?') return actions.help;
+  return undefined;
+}
+
 export function createShortcutHandler(getActions: () => ShortcutActions, now: () => number = Date.now) {
   let gPressedAt: number | null = null;
   return (e: KeyboardEvent) => {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (isTyping(e.target)) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
     const actions = getActions();
     if (actions.dialogOpen()) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 
-    if (gPressedAt !== null && now() - gPressedAt <= G_WINDOW_MS) {
-      gPressedAt = null;
-      if (key in SECTIONS) {
-        e.preventDefault();
-        actions.go(SECTIONS[key as SectionKey].path);
-        return;
-      }
-    }
+    const afterG = gPressedAt !== null && now() - gPressedAt <= G_WINDOW_MS;
     gPressedAt = null;
-
+    if (afterG && key in SECTIONS) {
+      e.preventDefault();
+      actions.go(SECTIONS[key as SectionKey].path);
+      return;
+    }
     if (key === 'g') {
       gPressedAt = now();
-    } else if (key === '/') {
+      return;
+    }
+    const action = singleKeyAction(key, actions);
+    if (action) {
       e.preventDefault();
-      actions.focusSearch();
-    } else if (key === 'n' && actions.add) {
-      e.preventDefault();
-      actions.add();
-    } else if (e.key === '?') {
-      e.preventDefault();
-      actions.help();
+      action();
     }
   };
 }

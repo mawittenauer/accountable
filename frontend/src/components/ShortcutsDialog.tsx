@@ -6,11 +6,19 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay" />
-        <Dialog.Content className="dialog" style={{ width: 'min(440px, calc(100vw - 32px))' }} aria-describedby={undefined}>
+        <Dialog.Content
+          className="dialog"
+          style={{ width: 'min(440px, calc(100vw - 32px))' }}
+          aria-describedby={undefined}
+        >
           <Dialog.Title className="dialog-title">Keyboard shortcuts</Dialog.Title>
           <ul className="mt-3 flex flex-col">
             {SHORTCUT_LIST.map((s) => (
-              <li key={s.label} className="flex items-center justify-between py-2 text-[13.5px]" style={{ boxShadow: '0 -1px 0 var(--line)' }}>
+              <li
+                key={s.label}
+                className="flex items-center justify-between py-2 text-[13.5px]"
+                style={{ boxShadow: '0 -1px 0 var(--line)' }}
+              >
                 <span>{s.label}</span>
                 <span className="flex gap-1">
                   {s.keys.map((k, i) => (

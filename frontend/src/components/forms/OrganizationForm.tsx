@@ -10,13 +10,22 @@ export const WEBSITE_RE = /^(https?:\/\/)?[^\s/.]+(\.[^\s/.]+)+(\/\S*)?$/i;
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter a name'),
-  website: z.string().trim().refine((v) => !v || WEBSITE_RE.test(v), 'Enter a web address like example.com'),
+  website: z
+    .string()
+    .trim()
+    .refine((v) => !v || WEBSITE_RE.test(v), 'Enter a web address like example.com'),
   industry: z.string(),
   notes: z.string(),
 });
 type Values = z.infer<typeof schema>;
 
-export function OrganizationForm({ record, onDone }: { record?: Organization | null; onDone: (saved?: Organization) => void }) {
+export function OrganizationForm({
+  record,
+  onDone,
+}: {
+  record?: Organization | null;
+  onDone: (saved?: Organization) => void;
+}) {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -31,7 +40,12 @@ export function OrganizationForm({ record, onDone }: { record?: Organization | n
     try {
       const saved = await save.mutateAsync({
         id: record?.id,
-        values: { name: v.name, website: blankToNull(v.website), industry: blankToNull(v.industry), notes: blankToNull(v.notes) },
+        values: {
+          name: v.name,
+          website: blankToNull(v.website),
+          industry: blankToNull(v.industry),
+          notes: blankToNull(v.notes),
+        },
       });
       toast.success('Organization saved');
       onDone(saved);
@@ -40,9 +54,14 @@ export function OrganizationForm({ record, onDone }: { record?: Organization | n
     }
   });
   return (
-    <FormShell onSubmit={submit} onCancel={() => onDone()} saving={save.isPending} saveLabel={record ? 'Save changes' : 'Add organization'}>
+    <FormShell
+      onSubmit={submit}
+      onCancel={() => onDone()}
+      saving={save.isPending}
+      saveLabel={record ? 'Save changes' : 'Add organization'}
+    >
       <Field label="Name" name="name" required error={errorOf(form, 'name')}>
-        <input {...inputProps(form, 'name', true)} autoFocus autoComplete="off" />
+        <input {...inputProps(form, 'name', true)} autoComplete="off" />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Website" name="website" error={errorOf(form, 'website')}>

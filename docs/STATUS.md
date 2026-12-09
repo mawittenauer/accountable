@@ -11,6 +11,7 @@ Other commands:
 
 - `npm run seed` puts the sample data back. `uv run python -m backend.app.seed --scale` loads the full-size data (1,250 organizations, 5,000 contacts, 2,000 deals, 20,000 activities).
 - `npm test` runs every suite (unit, API and browser tests), even after one fails, and exits non-zero if any failed. The browser tests need Google Chrome installed.
+- `npm run check` runs formatting, linting, type and secret checks, then `npm test` with at least 80% unit test coverage. `npm run check:quick` leaves out the browser tests; `npm run format` fixes the formatting. The secret check needs [gitleaks](https://github.com/gitleaks/gitleaks) installed (`brew install gitleaks` on a Mac).
 - The data lives in `data/accountable.db`. `DATABASE_URL` points it elsewhere, and `ACCOUNTABLE_TODAY=YYYY-MM-DD` fixes the date the app treats as today.
 
 ## What's done
@@ -71,3 +72,4 @@ A review against `docs/REVIEW.md` found these. `npm test` was failing when the r
 - 2026-12-07: Dashboard and pipeline compared with mockup 3 in Chrome and brought closer: funnel and won/lost chart heights, one-line follow-up rows, peak and to-date dots on the revenue chart, the pink late count on the board, the rail's pipeline icon, and the date without a comma. Late badges stay darker than the mockup for contrast.
 - 2026-12-07: Branch review against `docs/REVIEW.md`: two failing-test bugs, one board bug, spec drift and four nits recorded above and fixed. Spec concerns 1–3 still need the owner's confirmation.
 - 2026-12-09: Docs reorganized for future changes. The MVP's intent and plan moved to `docs/changes/mvp/`. `docs/spec.md` rewritten to describe the whole product as it stands, and is now the authority. `AGENTS.md` and `docs/REVIEW.md` updated to match. No code changed.
+- 2026-12-09: `npm run check`, `npm run check:quick` and `npm run format` added: Prettier and ESLint (TypeScript, React Hooks and accessibility rules) for the frontend, ruff for the backend, a complexity limit of 15, tsc and ty, gitleaks, and 80% unit test coverage. TypeScript pinned to 6.0 for typescript-eslint. Fixed what they found: type errors and lint in the backend; complex form and timeline code split up; accessibility fixes (dialog focus and Ctrl/⌘+Enter moved to the dialog, the card's drag handle is now a button inside its list item, the time tooltip is a button). The drop maths moved from the board into `lib/position.ts`. New unit tests for every page, the board, search and shortcuts took frontend coverage from 57% to 87% of lines.

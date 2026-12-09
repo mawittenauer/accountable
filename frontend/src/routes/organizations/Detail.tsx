@@ -22,14 +22,20 @@ export function OrganizationDetail() {
   return (
     <>
       <TopBar
-        crumb={<Link to="/organizations" className="hover:underline">Organizations</Link>}
+        crumb={
+          <Link to="/organizations" className="hover:underline">
+            Organizations
+          </Link>
+        }
         title={org.name}
         add={{ label: 'Add deal', onClick: () => dialogs.open({ kind: 'deals', defaults: orgDefaults }) }}
         actions={
           <RecordActions
             noun="organization"
             onEdit={() => dialogs.open({ kind: 'organizations', record: org })}
-            onDelete={() => dialogs.confirmDelete({ kind: 'organizations', id: org.id, onDeleted: () => navigate('/organizations') })}
+            onDelete={() =>
+              dialogs.confirmDelete({ kind: 'organizations', id: org.id, onDeleted: () => navigate('/organizations') })
+            }
           />
         }
       />
@@ -42,7 +48,12 @@ export function OrganizationDetail() {
                 [
                   'Website',
                   org.website && (
-                    <a className="link font-normal" href={org.website.startsWith('http') ? org.website : `https://${org.website}`} target="_blank" rel="noreferrer">
+                    <a
+                      className="link font-normal"
+                      href={org.website.startsWith('http') ? org.website : `https://${org.website}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
                       {org.website}
                     </a>
                   ),
@@ -55,7 +66,12 @@ export function OrganizationDetail() {
             title="Contacts"
             sub={org.contacts.length}
             action={
-              <button type="button" className="icon-btn" aria-label="Add contact" onClick={() => dialogs.open({ kind: 'contacts', defaults: orgDefaults })}>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Add contact"
+                onClick={() => dialogs.open({ kind: 'contacts', defaults: orgDefaults })}
+              >
                 <Plus size={16} />
               </button>
             }
@@ -65,9 +81,15 @@ export function OrganizationDetail() {
             ) : (
               <ul className="flex flex-col">
                 {org.contacts.map((c) => (
-                  <li key={c.id} className="flex items-center justify-between gap-2 py-2" style={{ boxShadow: '0 -1px 0 var(--line)' }}>
+                  <li
+                    key={c.id}
+                    className="flex items-center justify-between gap-2 py-2"
+                    style={{ boxShadow: '0 -1px 0 var(--line)' }}
+                  >
                     <span className="min-w-0">
-                      <Link to={`/contacts/${c.id}`} className="font-semibold hover:underline">{c.name}</Link>
+                      <Link to={`/contacts/${c.id}`} className="font-semibold hover:underline">
+                        {c.name}
+                      </Link>
                       {c.job_title && <span className="muted text-[12.5px]"> · {c.job_title}</span>}
                     </span>
                     <StatusBadge status={c.status} />
@@ -95,12 +117,18 @@ export function DealRows({ deals, today }: { deals: import('../../api/types').De
       {deals.map((d) => (
         <li key={d.id} className="grid grid-cols-[1fr_auto] gap-x-3 py-2" style={{ boxShadow: '0 -1px 0 var(--line)' }}>
           <span className="flex min-w-0 items-center gap-2">
-            <Link to={`/deals/${d.id}`} className="truncate font-semibold hover:underline">{d.name}</Link>
+            <Link to={`/deals/${d.id}`} className="truncate font-semibold hover:underline">
+              {d.name}
+            </Link>
             {d.is_late && <LateBadge />}
           </span>
           <Money value={d.value} className="text-right font-semibold" />
-          <span className="text-[12.5px]"><StageLabel stage={d.stage} /></span>
-          <span className={`num text-right text-[12px] ${d.is_late ? 'font-semibold text-raspberry-deep' : 'muted'}`}>{shortDate(d.close_date, today)}</span>
+          <span className="text-[12.5px]">
+            <StageLabel stage={d.stage} />
+          </span>
+          <span className={`num text-right text-[12px] ${d.is_late ? 'font-semibold text-raspberry-deep' : 'muted'}`}>
+            {shortDate(d.close_date, today)}
+          </span>
         </li>
       ))}
     </ul>

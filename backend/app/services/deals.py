@@ -7,6 +7,7 @@ from ..context import Context
 from ..repos import activities as activity_repo
 from ..repos import contacts as contact_repo
 from ..repos import deals as deal_repo
+from ..repos.common import found
 from ..schemas import AppError, not_found
 from ..stages import LABELS, PROBABILITY
 
@@ -42,11 +43,9 @@ def make_customer(conn: Connection, ctx: Context, contact_id: int, deal_id: int)
     return contact_repo.get(conn, contact_id)
 
 
-def change_stage(
-    conn: Connection, ctx: Context, deal_id: int, stage: str, position: float
-) -> dict | None:
+def change_stage(conn: Connection, ctx: Context, deal_id: int, stage: str, position: float) -> dict | None:
     """Apply a stage change. Returns the contact if they became a customer."""
-    deal = deal_repo.get_raw(conn, deal_id)
+    deal = found(deal_repo.get_raw(conn, deal_id))
     old = deal["stage"]
     now = ctx.now()
     values = {"stage": stage, "position": position, "probability": PROBABILITY[stage], "updated_at": now}
@@ -72,9 +71,7 @@ def change_stage(
     return None
 
 
-def _position_between(
-    conn: Connection, deal_id: int, stage: str, before_id: int | None, after_id: int | None
-) -> float:
+def _position_between(conn: Connection, deal_id: int, stage: str, before_id: int | None, after_id: int | None) -> float:
     """B14: the midpoint of the cards it was dropped between; renumber if they're too close.
 
     before_id is the card that ends up just above, after_id the one just below."""
@@ -93,10 +90,8 @@ def _position_between(
     above = column[slot - 1]["position"] if slot > 0 else None
     below = column[slot]["position"] if slot < len(column) else None
 
-    if above is None and below is None:
-        return 0.0
     if above is None:
-        return below - STEP
+        return 0.0 if below is None else below - STEP
     if below is None:
         return above + STEP
     if below - above >= MIN_GAP * 2:
@@ -108,9 +103,7 @@ def _position_between(
     return float(slot)
 
 
-def move(
-    conn: Connection, ctx: Context, deal_id: int, stage: str, before_id: int | None, after_id: int | None
-) -> dict:
+def move(conn: Connection, ctx: Context, deal_id: int, stage: str, before_id: int | None, after_id: int | None) -> dict:
     """POST /deals/{id}/move: everything in one transaction (the caller's)."""
     deal = deal_repo.get_raw(conn, deal_id)
     if deal is None:

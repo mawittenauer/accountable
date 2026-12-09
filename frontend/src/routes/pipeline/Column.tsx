@@ -23,7 +23,11 @@ export function Column({
   const { setNodeRef } = useDroppable({ id: `col-${column.stage}`, data: { stage: column.stage } });
   const label = STAGE_LABEL[column.stage];
   return (
-    <section aria-label={`${label} column`} data-stage={column.stage} className="overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-panel)]">
+    <section
+      aria-label={`${label} column`}
+      data-stage={column.stage}
+      className="overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-panel)]"
+    >
       <header className="px-3.5 pt-3 pb-2.5" style={{ background: `${color}24` }}>
         <div className="flex items-center gap-2 font-bold">
           <span className="dot" style={{ background: color }} aria-hidden />
@@ -32,7 +36,12 @@ export function Column({
             {column.count}
           </span>
           {open && (
-            <button type="button" className="icon-btn ml-auto h-5 w-5" aria-label={`Add deal in ${label}`} onClick={onAdd}>
+            <button
+              type="button"
+              className="icon-btn ml-auto h-5 w-5"
+              aria-label={`Add deal in ${label}`}
+              onClick={onAdd}
+            >
               <Plus size={16} />
             </button>
           )}
@@ -40,7 +49,8 @@ export function Column({
         <p className="num mt-[3px] text-[12px] text-ink-muted" data-testid="column-totals">
           {open ? (
             <>
-              <b className="font-semibold text-ink">{money(column.value)}</b> · exp. <b className="font-semibold text-ink">{compactMoney(column.expected)}</b> USD
+              <b className="font-semibold text-ink">{money(column.value)}</b> · exp.{' '}
+              <b className="font-semibold text-ink">{compactMoney(column.expected)}</b> USD
             </>
           ) : (
             <>
@@ -58,7 +68,10 @@ export function Column({
         </ul>
       </SortableContext>
       {column.more > 0 && (
-        <Link to={`/deals?stage=${column.stage}&sort=close_date&dir=desc`} className="link block pt-2 pb-3 text-center text-[12.5px]">
+        <Link
+          to={`/deals?stage=${column.stage}&sort=close_date&dir=desc`}
+          className="link block pt-2 pb-3 text-center text-[12.5px]"
+        >
           {column.more} more in Deals
         </Link>
       )}

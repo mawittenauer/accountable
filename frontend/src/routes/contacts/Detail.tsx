@@ -21,7 +21,11 @@ export function ContactDetail() {
   return (
     <>
       <TopBar
-        crumb={<Link to="/contacts" className="hover:underline">Contacts</Link>}
+        crumb={
+          <Link to="/contacts" className="hover:underline">
+            Contacts
+          </Link>
+        }
         title={
           <span className="flex items-center gap-3">
             {contact.name} <StatusBadge status={contact.status} />
@@ -32,7 +36,9 @@ export function ContactDetail() {
           <RecordActions
             noun="contact"
             onEdit={() => dialogs.open({ kind: 'contacts', record: contact })}
-            onDelete={() => dialogs.confirmDelete({ kind: 'contacts', id: contact.id, onDeleted: () => navigate('/contacts') })}
+            onDelete={() =>
+              dialogs.confirmDelete({ kind: 'contacts', id: contact.id, onDeleted: () => navigate('/contacts') })
+            }
           />
         }
       />
@@ -41,9 +47,23 @@ export function ContactDetail() {
           <Panel title="Details">
             <DetailList
               items={[
-                ['Organization', contact.organization_id && <Link className="link" to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link>],
+                [
+                  'Organization',
+                  contact.organization_id && (
+                    <Link className="link" to={`/organizations/${contact.organization_id}`}>
+                      {contact.organization_name}
+                    </Link>
+                  ),
+                ],
                 ['Job title', contact.job_title],
-                ['Email', contact.email && <a className="link font-normal" href={`mailto:${contact.email}`}>{contact.email}</a>],
+                [
+                  'Email',
+                  contact.email && (
+                    <a className="link font-normal" href={`mailto:${contact.email}`}>
+                      {contact.email}
+                    </a>
+                  ),
+                ],
                 ['Phone', contact.phone && <span className="num">{contact.phone}</span>],
                 ['Status', <StatusBadge key="s" status={contact.status} />],
               ]}

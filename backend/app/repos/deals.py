@@ -6,7 +6,8 @@ import sqlalchemy as sa
 from sqlalchemy.engine import Connection
 
 from ..stages import OPEN_STAGES, STAGES, is_late
-from ..tables import contacts, deals as t, organizations
+from ..tables import contacts, organizations
+from ..tables import deals as t
 from .common import one, order_by, paginate, search_clause
 
 STAGE_ORDER = sa.case({s: i for i, s in enumerate(STAGES)}, value=t.c.stage)
@@ -86,9 +87,7 @@ def get_raw(conn: Connection, id: int) -> dict | None:
 
 def column(conn: Connection, stage: str) -> list[dict]:
     """A column's cards in order: id and position only."""
-    rows = conn.execute(
-        sa.select(t.c.id, t.c.position).where(t.c.stage == stage).order_by(t.c.position, t.c.id)
-    )
+    rows = conn.execute(sa.select(t.c.id, t.c.position).where(t.c.stage == stage).order_by(t.c.position, t.c.id))
     return [dict(r._mapping) for r in rows]
 
 
@@ -112,7 +111,7 @@ def min_position(conn: Connection, stage: str) -> float | None:
 
 
 def insert(conn: Connection, values: dict) -> int:
-    return conn.execute(sa.insert(t).values(**values)).inserted_primary_key[0]
+    return conn.execute(sa.insert(t).values(**values).returning(t.c.id)).scalar_one()
 
 
 def update(conn: Connection, id: int, values: dict) -> None:

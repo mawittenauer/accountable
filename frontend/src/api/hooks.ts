@@ -60,7 +60,10 @@ export function useList<T>(kind: RecordKind, params: ListParams) {
 }
 
 export function useOrganization(id: number) {
-  return useQuery({ queryKey: ['organizations', id], queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`) });
+  return useQuery({
+    queryKey: ['organizations', id],
+    queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`),
+  });
 }
 
 export function useContact(id: number) {
@@ -131,7 +134,8 @@ export function useDeleteRecord(kind: RecordKind | 'activities') {
 export function useMarkDone() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, done }: { id: number; done: boolean }) => api.patch<Activity>(`/activities/${id}/done`, { done }),
+    mutationFn: ({ id, done }: { id: number; done: boolean }) =>
+      api.patch<Activity>(`/activities/${id}/done`, { done }),
     onMutate: async ({ id, done }) => {
       // Take the follow-up off the dashboard at once; put it back if the server refuses.
       await client.cancelQueries({ queryKey: ['dashboard'] });
@@ -161,8 +165,17 @@ export function useMarkDone() {
 export function useMoveDeal() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, stage, before_id, after_id }: { id: number; stage: string; before_id: number | null; after_id: number | null }) =>
-      api.post<MoveResult>(`/deals/${id}/move`, { stage, before_id, after_id }),
+    mutationFn: ({
+      id,
+      stage,
+      before_id,
+      after_id,
+    }: {
+      id: number;
+      stage: string;
+      before_id: number | null;
+      after_id: number | null;
+    }) => api.post<MoveResult>(`/deals/${id}/move`, { stage, before_id, after_id }),
     onSettled: () =>
       client.invalidateQueries({ predicate: (q) => !['context', 'pipeline'].includes(q.queryKey[0] as string) }),
   });

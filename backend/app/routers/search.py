@@ -20,5 +20,7 @@ def search(conn: Conn, ctx: Ctx, q: str = "", limit: Annotated[int, Query(ge=1, 
     return {
         "organizations": [{"id": o["id"], "name": o["name"], "detail": o["industry"]} for o in orgs],
         "contacts": [{"id": c["id"], "name": c["name"], "detail": c["organization_name"]} for c in people],
-        "deals": [{"id": d["id"], "name": d["name"], "detail": d["organization_name"], "stage": d["stage"]} for d in found],
+        "deals": [
+            {"id": d["id"], "name": d["name"], "detail": d["organization_name"], "stage": d["stage"]} for d in found
+        ],
     }

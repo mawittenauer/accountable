@@ -3,12 +3,11 @@
 import sqlalchemy as sa
 from sqlalchemy.engine import Connection
 
-from ..tables import contacts, deals, organizations as t
+from ..tables import contacts, deals
+from ..tables import organizations as t
 from .common import one, order_by, paginate, search_clause
 
-contact_count = (
-    sa.select(sa.func.count()).where(contacts.c.organization_id == t.c.id).scalar_subquery()
-)
+contact_count = sa.select(sa.func.count()).where(contacts.c.organization_id == t.c.id).scalar_subquery()
 deal_count = sa.select(sa.func.count()).where(deals.c.organization_id == t.c.id).scalar_subquery()
 
 SORTS = {
@@ -23,9 +22,7 @@ SORTS = {
 
 
 def _select() -> sa.Select:
-    return sa.select(
-        *t.c, contact_count.label("contact_count"), deal_count.label("deal_count")
-    )
+    return sa.select(*t.c, contact_count.label("contact_count"), deal_count.label("deal_count"))
 
 
 def list_(conn: Connection, q=None, sort=None, dir=None, page=1, page_size=50) -> tuple[list[dict], int]:
@@ -40,7 +37,7 @@ def get(conn: Connection, id: int) -> dict | None:
 
 
 def insert(conn: Connection, values: dict) -> int:
-    return conn.execute(sa.insert(t).values(**values)).inserted_primary_key[0]
+    return conn.execute(sa.insert(t).values(**values).returning(t.c.id)).scalar_one()
 
 
 def update(conn: Connection, id: int, values: dict) -> None:

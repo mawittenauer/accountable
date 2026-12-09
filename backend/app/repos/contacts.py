@@ -3,7 +3,8 @@
 import sqlalchemy as sa
 from sqlalchemy.engine import Connection
 
-from ..tables import contacts as t, deals, organizations
+from ..tables import contacts as t
+from ..tables import deals, organizations
 from .common import one, order_by, paginate, search_clause
 
 deal_count = sa.select(sa.func.count()).where(deals.c.contact_id == t.c.id).scalar_subquery()
@@ -48,7 +49,7 @@ def get(conn: Connection, id: int) -> dict | None:
 
 
 def insert(conn: Connection, values: dict) -> int:
-    return conn.execute(sa.insert(t).values(**values)).inserted_primary_key[0]
+    return conn.execute(sa.insert(t).values(**values).returning(t.c.id)).scalar_one()
 
 
 def update(conn: Connection, id: int, values: dict) -> None:

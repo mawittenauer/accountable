@@ -13,7 +13,10 @@ function setup(overrides: Partial<ShortcutActions> = {}) {
     ...overrides,
   };
   let clock = 0;
-  const handler = createShortcutHandler(() => actions, () => clock);
+  const handler = createShortcutHandler(
+    () => actions,
+    () => clock,
+  );
   const press = (key: string, target: EventTarget = document.body, extra: KeyboardEventInit = {}) => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra });
     Object.defineProperty(event, 'target', { value: target });
@@ -32,7 +35,13 @@ test('each shortcut fires the right action', () => {
   expect(actions.add).toHaveBeenCalledTimes(2);
   press('?', document.body, { shiftKey: true });
   expect(actions.help).toHaveBeenCalledOnce();
-  for (const [letter, path] of [['d', '/'], ['p', '/pipeline'], ['l', '/deals'], ['o', '/organizations'], ['c', '/contacts']]) {
+  for (const [letter, path] of [
+    ['d', '/'],
+    ['p', '/pipeline'],
+    ['l', '/deals'],
+    ['o', '/organizations'],
+    ['c', '/contacts'],
+  ]) {
     press('g');
     press(letter);
     expect(actions.go).toHaveBeenLastCalledWith(path);
