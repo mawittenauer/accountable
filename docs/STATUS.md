@@ -1,6 +1,6 @@
 # Status
 
-The MVP in `docs/plan.md` is built: all nine phases (0–8) are done and every test passes.
+The MVP in `docs/changes/mvp/plan.md` is built: all nine phases (0–8) are done and every test passes.
 
 ## Set up and run
 
@@ -62,11 +62,12 @@ A review against `docs/REVIEW.md` found these. `npm test` was failing when the r
 
 ## History
 
-- 2026-12-06: `docs/intent.md` refined after an interview: delete behaviour, required fields, stage probabilities, Won/Lost rules, activity linking and timelines, dashboard range, scale, and extra success criteria.
+- 2026-12-06: `docs/changes/mvp/intent.md` refined after an interview: delete behaviour, required fields, stage probabilities, Won/Lost rules, activity linking and timelines, dashboard range, scale, and extra success criteria.
 - 2026-12-06: `docs/spec.md` written: requirements, design and brand tokens for the MVP, with open concerns listed at the top.
 - 2026-12-06: Three design directions for the dashboard and pipeline in `docs/mockups/` (1-ledger, 2-horizon, 3-cockpit), each as HTML with a Playwright screenshot. Negotiation's stage colour in `docs/spec.md` changed to Ocean `#0B5D74`.
 - 2026-12-06: Mockup 3, "Cockpit", chosen. `docs/spec.md` §4.3–4.6 now describe its layout, dashboard and pipeline.
-- 2026-12-07: `docs/plan.md` written: files that change, nine phases of work (0–8), risks, and the unit and end-to-end tests that prove it. Spec concerns 1–3 need answers before Phase 2.
-- 2026-12-07: MVP built from `docs/plan.md`, phases 0–8, with all unit, API and browser tests passing.
+- 2026-12-07: `docs/changes/mvp/plan.md` written: files that change, nine phases of work (0–8), risks, and the unit and end-to-end tests that prove it. Spec concerns 1–3 need answers before Phase 2.
+- 2026-12-07: MVP built from `docs/changes/mvp/plan.md`, phases 0–8, with all unit, API and browser tests passing.
 - 2026-12-07: Dashboard and pipeline compared with mockup 3 in Chrome and brought closer: funnel and won/lost chart heights, one-line follow-up rows, peak and to-date dots on the revenue chart, the pink late count on the board, the rail's pipeline icon, and the date without a comma. Late badges stay darker than the mockup for contrast.
 - 2026-12-07: Branch review against `docs/REVIEW.md`: two failing-test bugs, one board bug, spec drift and four nits recorded above and fixed. Spec concerns 1–3 still need the owner's confirmation.
+- 2026-12-09: Docs reorganized for future changes. The MVP's intent and plan moved to `docs/changes/mvp/`. `docs/spec.md` rewritten to describe the whole product as it stands, and is now the authority. `AGENTS.md` and `docs/REVIEW.md` updated to match. No code changed.
