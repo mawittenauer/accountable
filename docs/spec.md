@@ -110,6 +110,8 @@ accountable/
   package.json            npm scripts; workspaces: frontend
   pyproject.toml, uv.lock Python project (backend)
   scripts/                test.mjs (npm test) and check.mjs (npm run check): run every step, then fail if any failed
+  lefthook.yml            git pre-commit hook (installed by npm install)
+  .claude/hooks/          Claude Code hooks: protect-env.mjs, check-on-stop.mjs
   backend/
     app/
       main.py             FastAPI app, routers, error shape, startup (migrate + seed if empty)
@@ -164,6 +166,12 @@ accountable/
 | `npm run check` | Formatting (Prettier, `ruff format`), linting (ESLint, `ruff check`, both with a complexity limit of 15), types (`tsc`, `ty`), secrets (gitleaks over the history and the working tree, allowing the git-ignored `.env`), then `npm test`. Runs every step, then exits non-zero if any failed. |
 | `npm run check:quick` | The same, without the end-to-end tests. |
 | `npm run format` | Fixes the formatting, with Prettier and `ruff format`. |
+
+Hooks:
+
+- **git pre-commit** (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files with Prettier and `ruff format` and re-stages them, then runs ESLint and `ruff check` on the staged files, `tsc` and `ty`, and gitleaks over the staged changes. No tests, so it stays quick. `LEFTHOOK=0 git commit` skips it.
+- **Claude Code Stop** (`.claude/hooks/check-on-stop.mjs`): runs `npm run check:quick` when the agent finishes a turn, and sends the failing steps back to fix. It blocks once; the next stop goes through, so it can't loop.
+- **Claude Code PreToolUse** (`.claude/hooks/protect-env.mjs`): blocks the file tools from editing any `.env`, and shell commands that write, move or delete one.
 
 ## 4. Design
 

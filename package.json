@@ -5,7 +5,7 @@
     "frontend"
   ],
   "scripts": {
-    "postinstall": "uv sync",
+    "postinstall": "uv sync && lefthook install",
     "dev": "concurrently -k -n api,web -c cyan,green \"uv run uvicorn backend.app.main:app --reload --reload-dir backend --port 8000\" \"npm run dev -w frontend\"",
     "seed": "uv run python -m backend.app.seed --reset",
     "test": "node scripts/test.mjs",
@@ -19,6 +19,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "concurrently": "^10.1.0",
-    "cross-env": "^10.1.0"
+    "cross-env": "^10.1.0",
+    "lefthook": "^2.3.2"
   }
 }
