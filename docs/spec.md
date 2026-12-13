@@ -20,9 +20,9 @@ It has five sections:
 - **Deals**: the potential sales, with stage, value and close date. Late deals stand out.
 - **Pipeline**: the deals as cards on a board, one column per stage, moved by dragging (§4.5).
 
-It comes with realistic sample data, so every screen looks alive on first start (§4.7). It is light mode only, for laptop and desktop screens.
+It comes with realistic sample data, so every screen looks alive on first start (§4.7). It has a light mode, the default, and a dark mode, switched from any page (S11). It is for laptop and desktop screens.
 
-**Not in the product today:** sign-in, user accounts or several users; a dark mode or a phone layout; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+**Not in the product today:** sign-in, user accounts or several users; following the device's own light or dark setting; a phone layout; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## 2. Requirements
 
@@ -70,10 +70,11 @@ Requirements are numbered so that tests and changes can refer to them.
 | S4 | **Record pages:** each shows the record's details with Edit and Delete, the records it's linked to (each one a link), and its timeline. An organization's page lists its contacts and deals. A contact's page shows their organization and their deals. A deal's page shows its organization and main contact. Contact and deal pages have a Log activity button. Activities can be edited, deleted and marked done from the timeline. |
 | S5 | **The pipeline board** is described in §4.5. Dragging also works from the keyboard. |
 | S6 | **The dashboard** is described in §4.4. Its figures reload after any change elsewhere. |
-| S7 | **Keyboard:** `/` focuses the page's search box. `N` opens the add form for the current page. `Ctrl/⌘+Enter` saves the open form. `Esc` closes the open dialog. `G` then `D`, `P`, `L`, `O` or `C` goes to a section. `?` lists the shortcuts. Single-key shortcuts are ignored while you're typing in a field. |
+| S7 | **Keyboard:** `/` focuses the page's search box. `N` opens the add form for the current page. `Ctrl/⌘+Enter` saves the open form. `Esc` closes the open dialog. `G` then `D`, `P`, `L`, `O` or `C` goes to a section. `Shift+D` switches between light and dark mode. `?` lists the shortcuts. Single-key shortcuts are ignored while you're typing in a field. |
 | S8 | Every save and delete shows a short confirmation, such as "Deal saved". Errors appear next to the field they're about. |
 | S9 | Empty tables and searches with no results say so, in plain words, with a way forward. For example: "No contacts match 'smth'. Clear search". |
 | S10 | **Search everything:** the top bar's search box filters the table on table pages. On the dashboard and the board it finds any organization, contact or deal and opens it. |
+| S11 | **Light and dark mode:** a button at the bottom of the icon rail, and `Shift+D`, switch between light and dark mode on every page. Light mode is the default. The choice is remembered in the browser and applied before the page first appears, so a dark page never flashes light. Everything follows the mode: pages, panels, tables, forms, dialogs, menus, tooltips, toasts and charts. |
 
 ### 2.4 Non-functional requirements
 
@@ -84,7 +85,7 @@ Requirements are numbered so that tests and changes can refer to them.
 | N3 | `npm run seed` resets the database to the sample data. A new, empty database is filled with sample data on the first start. |
 | N4 | **Speed** with 5,000 contacts, 2,000 deals and 20,000 activities: a table page or search result in under 200 ms, the dashboard in under 300 ms, and the board in under 500 ms, all measured at the API. A card drop updates the screen at once, before the server replies. |
 | N5 | There are no errors or warnings in the browser console on any screen. |
-| N6 | Text contrast is at least 4.5:1, or 3:1 for large text. Everything can be reached and used from the keyboard. |
+| N6 | Text contrast is at least 4.5:1, or 3:1 for large text, in both light and dark mode. Everything can be reached and used from the keyboard. |
 | N7 | **Built to grow:** sign-in, several users, Supabase Postgres and deployment to Render must not need a rewrite (§4.8). |
 
 ### 2.5 Design decisions
@@ -102,6 +103,8 @@ These settle questions the requirements leave open. They keep the numbers they h
 9. **What "today" means:** see B15. Once deployed to Render, the browser will send its own date, without a rewrite.
 10. **How money is shown.** One formatter, for example `$12,500`. A figure standing alone, such as a dashboard figure or a deal's value on its page, has "USD" after it. Tables say "Value (USD)" in the column heading.
 11. **Extras from the mockup:** quick filters on the board (§4.5) and Search everything (S10).
+12. **Dark mode colours.** The brand gives the dark surfaces: a `#04232E` page with black panels and cards. Text is Sea Mist. The deep shades that carry coloured text in light mode are too dark there, so dark mode uses light shades instead, as the brand asks. Ocean and Slate are too dark to see on black, so Negotiation and Lost get lighter versions. The summary band and the icon rail stay Midnight in both modes. Every value is in §4.6.
+13. **Where the mode is kept.** In the browser's `localStorage`, under `accountable-theme` (`light` or `dark`), with no API or database change. Another browser starts in light mode. If storage can't be read, the app uses light mode with no error. A small script in `index.html` sets the mode on `<html>` before the app loads (S11).
 
 ## 3. Architecture
 
@@ -132,9 +135,10 @@ accountable/
     src/
       api/                typed fetch client + TanStack Query hooks
       routes/             one folder per section
-      components/         shared UI (DataTable, RecordDialog, Timeline, ConfirmDelete, GlobalSearch…)
-      lib/                format (money, dates), stages, position, shortcuts
-      styles/             tokens.css (brand), global.css
+      components/         shared UI (DataTable, RecordDialog, Timeline, ConfirmDelete, GlobalSearch, ThemeToggle…)
+      lib/                format (money, dates), stages, position, shortcuts, theme (read, save and apply the mode)
+      styles/             tokens.css (brand colours for both modes, the only place colours are set), global.css
+    index.html            sets the saved mode before the app loads (decision 13)
   e2e/                    Playwright Test
   data/                   SQLite file (git-ignored)
 ```
@@ -216,10 +220,10 @@ Errors use a single shape: `{error: {code, message, fields?}}`, including unknow
 ### 4.3 Frontend structure
 
 - **Layout (mockup 3).**
-  - **Icon rail:** a fixed rail on the left, 72 px wide, on Midnight. The Sea Green "A" mark sits at the top, then one icon per section, with its name in a tooltip and as the accessible label. The active icon sits on a Sea Green tint and turns light Sea Green. A `?` at the bottom opens the shortcuts.
+  - **Icon rail:** a fixed rail on the left, 72 px wide, on Midnight. The Sea Green "A" mark sits at the top, then one icon per section, with its name in a tooltip and as the accessible label. The active icon sits on a Sea Green tint and turns light Sea Green. At the bottom, a mode button (a moon in light mode, a sun in dark mode, labelled "Switch to dark mode" or "Switch to light mode") sits above the `?` that opens the shortcuts.
   - **Top bar:** the page title on the left. On the right, a search box ("Search everything", `/` to focus), Log activity and the page's main Add button.
-  - **Summary band:** the dashboard and the board start with a Midnight band, rounded at 18 px, that holds the headline figures. Text on the band is white, or Sea Mist for labels.
-  - **Content:** the `#F0F4F5` page background, with white rounded panels and no borders.
+  - **Summary band:** the dashboard and the board start with a Midnight band, rounded at 18 px, that holds the headline figures. Text on the band is white, or Sea Mist for labels. The band looks the same in both modes.
+  - **Content:** the page background with rounded panels and no borders: `#F0F4F5` and white in light mode, `#04232E` and black in dark mode.
 - **Routes:**
   - `/` dashboard
   - `/pipeline`
@@ -252,7 +256,7 @@ See `docs/mockups/3-cockpit/dashboard.png`. Month-by-month figures cover the las
    - **Follow-ups** (7 columns): a compact table with Done checkbox, type icon, what to do, contact, deal and due date. Overdue rows come first, with the due date in Raspberry Deep ("7d overdue"), then the next 7 days. The panel header shows the counts ("3 overdue · 4 in the next 7 days").
    - **Recent activity** (5 columns): the last 12 timeline entries of every kind. Each has a type icon on a tint: Sea Green for stage changes, Marigold for "became a customer", neutral for notes, calls and emails. Each entry links to its record.
 
-The charts follow the dataviz skill: one axis per chart, a recessive grid, a legend or direct labels so colour is never the only cue, a hover tooltip, and a Table view for screen readers.
+The charts follow the dataviz skill: one axis per chart, a recessive grid, a legend or direct labels so colour is never the only cue, a hover tooltip, and a Table view for screen readers. They take their colours (series, grid, axis text, tooltip) from the tokens, so they follow the mode.
 
 ### 4.5 Pipeline board
 
@@ -260,7 +264,7 @@ See `docs/mockups/3-cockpit/pipeline.png`.
 
 - **Summary band** (Midnight): open pipeline and expected revenue in USD, the number of open deals with how many are late, and on the right a row of arrow-shaped stage summaries (stage, number of deals, value) from New to Negotiation. Won and Lost aren't counted.
 - **Quick filters:** a row of chips under the band: All open deals, Late only (with its count), Closing this month and Over $50k. On the right, a hint explains dragging, including the keyboard. Filters narrow the cards shown; the totals always cover every open deal.
-- **Columns.** Six white columns side by side: four open-stage columns that share the width (at least 270 px each), then Won and Lost at 200 px. The page scrolls across on narrower screens.
+- **Columns.** Six panel-coloured columns side by side: four open-stage columns that share the width (at least 270 px each), then Won and Lost at 200 px. The page scrolls across on narrower screens.
   - The header is tinted in the stage colour (14%) with a dot, the name, the number of deals, the total in USD and the expected revenue. Open columns have a "+" to add a deal at that stage.
   - Won and Lost show deals closed in the last 90 days (decision 1), with "31 more in Deals" underneath.
 - **Card (a compact row).**
@@ -278,21 +282,27 @@ See `docs/mockups/3-cockpit/pipeline.png`.
 
 ### 4.6 Visual design (brand)
 
-| Token | Value | Use |
-|---|---|---|
-| `--bg` | `#F0F4F5` | Page background |
-| `--panel` | `#FFFFFF`, radius 14 px, soft shadow `0 1px 2px rgb(7 59 76 / .06), 0 4px 16px rgb(7 59 76 / .05)` | Panels, cards, dialogs |
-| `--ink` | Midnight `#073B4C` | Text |
-| `--ink-muted` | `#4F6B75` | Secondary text (5.69:1) |
-| `--sea-green` / `--sea-green-deep` | `#06D6A0` / `#037A5C` | Main buttons (Midnight text), Won, positive figures / green text |
-| `--marigold` / `--marigold-deep` | `#FFC145` / `#8A5A00` | Qualified, secondary highlights / amber text |
-| `--coral` / `--coral-deep` | `#F78C6B` / `#A63D1C` | Proposal / coral text |
-| `--cerulean` / `--cerulean-deep` | `#118AB2` / `#0E7490` | New, links, info |
-| `--raspberry` / `--raspberry-deep` | `#EF476F` / `#C42D52` | Late, overdue, deleting |
-| `--ocean` | `#0B5D74` | Negotiation |
-| `--slate` | `#5B7680` | Lost, neutral |
-| `--band` | Midnight `#073B4C`, radius 18 px | Summary band on the dashboard and the board; the icon rail |
-| On the band | White figures, Sea Mist labels (70%), light Sea Green `#5BE6C0`, light Raspberry `#FF8FA9` | Brand rule: lighten Sea Green and alerts on dark backgrounds |
+Every colour is a token in `frontend/src/styles/tokens.css`, set once for light mode and once for dark mode (`<html data-theme="dark">`). Components, charts, toasts and inline styles use the tokens and never a colour of their own, so switching the mode changes one attribute. Light mode looks exactly as it did before dark mode was added.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#F0F4F5` | `#04232E` | Page background |
+| `--panel` | `#FFFFFF` | `#000000` | Panels, cards, columns, dialogs, menus, toasts. Radius 14 px. |
+| `--panel-shadow` | `0 1px 2px rgb(7 59 76 / .06), 0 4px 16px rgb(7 59 76 / .05)` | none: panels stand apart from the page by their colour | Panels and cards |
+| `--ink` | Midnight `#073B4C` | Sea Mist `#CDD8DB` (14.4:1 on black, 11.2:1 on the page) | Text |
+| `--ink-muted` | `#4F6B75` (5.69:1) | `#8FA7AE` (8.3:1 on black, 6.5:1 on the page) | Secondary text |
+| `--line` | Midnight at 8% | Sea Mist at 12% | Table rules, chart grid |
+| `--sea-green` / its text shade | `#06D6A0` / `#037A5C` | `#06D6A0` / `#5BE6C0` | Main buttons (Midnight text in both modes), Won, positive figures / green text |
+| `--marigold` / its text shade | `#FFC145` / `#8A5A00` | `#FFC145` / `#FFD37A` | Qualified, secondary highlights / amber text |
+| `--coral` / its text shade | `#F78C6B` / `#A63D1C` | `#F78C6B` / `#FFAA8F` | Proposal / coral text |
+| `--cerulean` / its text shade | `#118AB2` / `#0E7490` | `#118AB2` / `#5CC6E8` | New, links, info |
+| `--raspberry` / its text shade | `#EF476F` / `#C42D52` | `#EF476F` / `#FF8FA9` | Late, overdue, deleting |
+| `--ocean` | `#0B5D74` | a lighter Ocean, at least 3:1 on black and clearly apart from Cerulean | Negotiation |
+| `--slate` | `#5B7680` | `#7D96A0` | Lost, neutral |
+| `--band` | Midnight `#073B4C`, radius 18 px | the same | Summary band on the dashboard and the board; the icon rail |
+| On the band | White figures, Sea Mist labels (70%), light Sea Green `#5BE6C0`, light Raspberry `#FF8FA9` | the same | Brand rule: lighten Sea Green and alerts on dark backgrounds |
+
+Every text colour in dark mode is at least 4.5:1 on both black and the `#04232E` page (N6).
 
 - **Type.**
   - Instrument Sans for everything. Page titles are 22/600, panel titles 15/600, body text 14/400 and table text 13.
@@ -300,8 +310,9 @@ See `docs/mockups/3-cockpit/pipeline.png`.
   - Instrument Serif appears in one place only: the greeting at the top of the dashboard's summary band, such as "Good afternoon."
 - **Shapes and controls.**
   - Panels and cards have no outlines and no single-edge borders. Panels are separated by space and a soft shadow.
-  - The main button is Sea Green with Midnight text. Secondary buttons are white with a Midnight outline at 15%. The destructive button is Raspberry Deep with white text.
-  - Status badges are soft tints (the colour at 15%) with deep-colour text: Lead in Cerulean, Qualified in Marigold, Customer in Sea Green.
+  - The main button is Sea Green with Midnight text. Secondary buttons are the panel colour with an ink outline: Midnight at 15% in light mode, Sea Mist at 20% in dark mode. The destructive button is Raspberry Deep with white text in both modes.
+  - Status badges are soft tints (the colour at 15%) with text in the colour's text shade: Lead in Cerulean, Qualified in Marigold, Customer in Sea Green.
+  - Native controls (scrollbars, date pickers, checkboxes) follow the mode through `color-scheme`.
 - **Wording.**
   - Labels are short and plain, such as "Add deal", "Log activity", "Mark done" and "Delete contact?".
   - No exclamation marks.
@@ -350,12 +361,14 @@ Every test uses its own database and a fixed today.
   - Detecting late deals
   - Working out a card's position on drop
   - Updating the board totals straight away
-  - The keyboard shortcuts
+  - The keyboard shortcuts, including `Shift+D`
+  - Reading, saving and applying the mode, including when storage can't be read
   - Tables, forms, delete dialogs, timelines and dashboard panels
 - **Playwright (installed Chrome):**
   - Start-up, each section, activities and follow-ups, the board, the dashboard, persistence and keyboard use, end to end
   - Every test fails on any error or warning in the browser console
   - Tests drag cards with both the mouse and the keyboard
   - Tests check that changes survive a reload
-  - A visual test compares the dashboard and the board with saved screenshots in `e2e/__screenshots__/`
-- **By hand:** before a change is called done, go through the sections and actions it touches in a real browser, look at each screen and confirm the console is clean.
+  - A visual test compares the dashboard and the board with saved screenshots in `e2e/__screenshots__/`, in both light and dark mode. The light screenshots are unchanged by dark mode.
+  - A mode test switches to dark mode with the button and with `Shift+D`, checks the page, a dialog and a toast are dark, reloads and checks dark mode is still on, then switches back
+- **By hand:** before a change is called done, go through the sections and actions it touches in a real browser, in both modes, look at each screen and confirm the console is clean.
