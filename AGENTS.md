@@ -15,7 +15,9 @@ Read `docs/spec.md` first. It describes the whole product as it stands today, an
 
 Read only the current change's folder, the one named after the branch you're on. Other folders record past changes and don't describe the product; the spec does.
 
-A change that alters the product updates `docs/spec.md` to match. Update `docs/STATUS.md` when you finish a piece of work
+A change that alters the product updates `docs/spec.md` to match. Update `docs/STATUS.md` when you finish a piece of work.
+
+When you write or change a doc, check every name, value and command it quotes against the code before you finish. The spec and STATUS.md have twice said things the code doesn't do: how `npm test` stops, the Node.js version, and the token names in spec §4.6.
 
 ## Checks and tests
 

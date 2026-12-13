@@ -63,7 +63,19 @@ A review against `docs/REVIEW.md` found these. `npm test` was failing when the r
 - The contact delete dialog counted "Became a customer" entries as activities, and stage changes as activities kept. They are now counted apart and worded on their own.
 - A value over $1bn got "Enter a value of 0 or more"; it now gets "Enter a value up to 1,000,000,000".
 
-**Open, needs the owner's answer:** spec concerns 1–3 (Won and Lost show the last 90 days; the funnel uses stage history; a deal moved out of Won or Lost keeps its close date) were built as proposed. The plan asked for an answer before Phase 2, and nothing records one. Confirm them, or say what to change.
+Spec concerns 1–3 were later written into `docs/spec.md` as design decisions 1–3 (2026-12-09).
+
+## Review of the `dark-mode` branch (2026-12-13)
+
+A review against `docs/REVIEW.md` found no Important findings. `npm run check` passed. The person made no corrections.
+
+**Nits (open):**
+1. The test that no stage uses Raspberry (decision 4) was dropped, and its replacement checks the exact `var(--st-…)` strings, which STANDARDS.md calls brittle.
+2. `main.tsx` also applies the saved mode, which neither the plan nor decision 13 describes.
+3. Spec §4.6 names tokens that don't exist in the code: `--panel-shadow` (it is `--shadow-panel`), and `--bg`, `--panel` and the rest without their `--color-` prefix.
+4. Other open tabs keep the old mode until they reload. S11 doesn't say either way.
+
+**Caught while building:** Vitest skips CSS, so a test can't read `tokens.css`. A scratch screenshot spec left in `e2e/` ran during `npm run check` and wrote a stray `undefined/` folder. A dark screenshot caught a hovered card until the mouse was moved away.
 
 ## Ideas for later
 
@@ -80,9 +92,10 @@ A review against `docs/REVIEW.md` found these. `npm test` was failing when the r
 - 2026-12-07: `docs/changes/mvp/plan.md` written: files that change, nine phases of work (0–8), risks, and the unit and end-to-end tests that prove it. Spec concerns 1–3 need answers before Phase 2.
 - 2026-12-07: MVP built from `docs/changes/mvp/plan.md`, phases 0–8, with all unit, API and browser tests passing.
 - 2026-12-07: Dashboard and pipeline compared with mockup 3 in Chrome and brought closer: funnel and won/lost chart heights, one-line follow-up rows, peak and to-date dots on the revenue chart, the pink late count on the board, the rail's pipeline icon, and the date without a comma. Late badges stay darker than the mockup for contrast.
-- 2026-12-07: Branch review against `docs/REVIEW.md`: two failing-test bugs, one board bug, spec drift and four nits recorded above and fixed. Spec concerns 1–3 still need the owner's confirmation.
+- 2026-12-07: Branch review against `docs/REVIEW.md`: two failing-test bugs, one board bug, spec drift and four nits recorded above and fixed.
 - 2026-12-09: Docs reorganized for future changes. The MVP's intent and plan moved to `docs/changes/mvp/`. `docs/spec.md` rewritten to describe the whole product as it stands, and is now the authority. `AGENTS.md` and `docs/REVIEW.md` updated to match. No code changed.
 - 2026-12-09: `npm run check`, `npm run check:quick` and `npm run format` added: Prettier and ESLint (TypeScript, React Hooks and accessibility rules) for the frontend, ruff for the backend, a complexity limit of 15, tsc and ty, gitleaks, and 80% unit test coverage. TypeScript pinned to 6.0 for typescript-eslint. Fixed what they found: type errors and lint in the backend; complex form and timeline code split up; accessibility fixes (dialog focus and Ctrl/⌘+Enter moved to the dialog, the card's drag handle is now a button inside its list item, the time tooltip is a button). The drop maths moved from the board into `lib/position.ts`. New unit tests for every page, the board, search and shortcuts took frontend coverage from 57% to 87% of lines.
 - 2026-12-09: Hooks added. A lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks (no tests). Claude Code hooks: a Stop hook runs `npm run check:quick` and sends failures back once; a PreToolUse hook blocks edits to `.env`. Each tested by hand (see spec §3).
 - 2026-12-09: CI added (`.github/workflows/ci.yml`): on every push, gitleaks over the repo, then `npm run check` with the runner's Chrome; the Playwright report is uploaded on failure. Not yet run on GitHub.
 - 2026-12-13: Dark mode built from `docs/changes/dark-mode/plan.md`: colours on tokens with light mode unchanged, dark values, the rail button, `Shift+D`, remembering the choice without a flash, and the end-to-end and screenshot tests. `docs/spec.md` §4.6 updated with the dark Negotiation colour, the overlay and the menu edge.
+- 2026-12-13: Dark-mode review recorded above (four nits, open). Harness improved: `AGENTS.md` asks for docs to be checked against the code, and `docs/IMPROVE.md` now records each round's findings here.
