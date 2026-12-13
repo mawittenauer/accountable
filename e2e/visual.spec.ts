@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 /**
@@ -20,4 +21,31 @@ test('pipeline board', async ({ page }) => {
   await expect(page.locator('li[data-deal-id]').first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot('pipeline.png', { fullPage: true });
+});
+
+/** The same screens in dark mode, switched on with the rail's button. */
+async function switchToDark(page: Page) {
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.mouse.move(1430, 895); // onto empty page, so the button's tooltip closes and nothing is hovered
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+}
+
+test('dashboard, dark', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.recharts-line-curve').first()).toBeVisible();
+  await switchToDark(page);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot('dashboard-dark.png', {
+    fullPage: true,
+    mask: [page.locator('time'), page.locator('.font-serif')],
+  });
+});
+
+test('pipeline board, dark', async ({ page }) => {
+  await page.goto('/pipeline');
+  await expect(page.locator('li[data-deal-id]').first()).toBeVisible();
+  await switchToDark(page);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot('pipeline-dark.png', { fullPage: true });
 });

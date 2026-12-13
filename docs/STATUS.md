@@ -27,6 +27,16 @@ Other commands:
 - **Phase 8, sign-off:** at full size every API call is well inside its N4 limit (the dashboard takes about 15 ms) and every page loads in under half a second. Accessibility pass (control names, labels, contrast, focus rings, keyboard use) and a walk-through of every screen with the console clean.
 - **Tests:** 62 frontend unit tests (Vitest), 118 API tests (pytest, including full-size speed tests) and 25 browser tests (Playwright), which run twice with no flaky results.
 
+## Dark mode (`dark-mode` branch)
+
+Built from `docs/changes/dark-mode/plan.md`, all five phases, with `npm run check` passing.
+
+- **Tokens:** every colour now lives in `frontend/src/styles/tokens.css`, with light values and a `:root[data-theme='dark']` block. No hex, `rgb()` or `bg-white` is left elsewhere. Stage colours are `var(--st-…)`, and tints use `stageTint()`. ChartFrame's `dark` prop is now `onBand`.
+- **Light mode unchanged:** checked pixel by pixel on every section and a dialog; the only change is the new button in the rail. The saved `dashboard.png` and `pipeline.png` are untouched.
+- **Switching:** a moon/sun button above `?` in the rail and `Shift+D` (listed under `?`). The choice is kept in `localStorage` (`accountable-theme`), and an inline script in `index.html` applies it before the first paint. Toasts get Sonner's theme and token colours.
+- **Settled in the build:** dark Negotiation is `#6FB3C8`. In dark mode, the dialog overlay is the page colour, not black, so a black dialog stands apart from the black panels behind it, and menus get a faint Sea Mist edge (spec §4.6).
+- **Tests:** 124 frontend unit tests, 122 API tests and 31 browser tests, including `e2e/theme.spec.ts` and dark screenshots in the visual test. Screenshots of both screens in both modes are in `docs/changes/dark-mode/`.
+
 ## Known gaps
 
 - Two stage colours from the brand palette are hard to tell apart for some colour-blind readers: Qualified (Marigold) and Proposal (Coral). Marigold is also light on white. They were kept because they are the spec's brand choice. Every chart makes up for it with direct labels, legends, gaps between marks and a Table view.
@@ -75,3 +85,4 @@ A review against `docs/REVIEW.md` found these. `npm test` was failing when the r
 - 2026-12-09: `npm run check`, `npm run check:quick` and `npm run format` added: Prettier and ESLint (TypeScript, React Hooks and accessibility rules) for the frontend, ruff for the backend, a complexity limit of 15, tsc and ty, gitleaks, and 80% unit test coverage. TypeScript pinned to 6.0 for typescript-eslint. Fixed what they found: type errors and lint in the backend; complex form and timeline code split up; accessibility fixes (dialog focus and Ctrl/⌘+Enter moved to the dialog, the card's drag handle is now a button inside its list item, the time tooltip is a button). The drop maths moved from the board into `lib/position.ts`. New unit tests for every page, the board, search and shortcuts took frontend coverage from 57% to 87% of lines.
 - 2026-12-09: Hooks added. A lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks (no tests). Claude Code hooks: a Stop hook runs `npm run check:quick` and sends failures back once; a PreToolUse hook blocks edits to `.env`. Each tested by hand (see spec §3).
 - 2026-12-09: CI added (`.github/workflows/ci.yml`): on every push, gitleaks over the repo, then `npm run check` with the runner's Chrome; the Playwright report is uploaded on failure. Not yet run on GitHub.
+- 2026-12-13: Dark mode built from `docs/changes/dark-mode/plan.md`: colours on tokens with light mode unchanged, dark values, the rail button, `Shift+D`, remembering the choice without a flash, and the end-to-end and screenshot tests. `docs/spec.md` §4.6 updated with the dark Negotiation colour, the overlay and the menu edge.

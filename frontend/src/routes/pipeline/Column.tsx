@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import type { Column as ColumnData, Deal } from '../../api/types';
 import { compactMoney, money } from '../../lib/format';
-import { isOpen, STAGE_COLOR, STAGE_LABEL } from '../../lib/stages';
+import { isOpen, STAGE_COLOR, STAGE_LABEL, stageTint } from '../../lib/stages';
 import { DealCard } from './DealCard';
 
 export function Column({
@@ -26,9 +26,9 @@ export function Column({
     <section
       aria-label={`${label} column`}
       data-stage={column.stage}
-      className="overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-panel)]"
+      className="overflow-hidden rounded-2xl bg-panel shadow-[var(--shadow-panel)]"
     >
-      <header className="px-3.5 pt-3 pb-2.5" style={{ background: `${color}24` }}>
+      <header className="px-3.5 pt-3 pb-2.5" style={{ background: stageTint(column.stage, 14) }}>
         <div className="flex items-center gap-2 font-bold">
           <span className="dot" style={{ background: color }} aria-hidden />
           <h2 className="text-[14px]">{label}</h2>

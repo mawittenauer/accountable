@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createShortcutHandler, isSaveCombo, type ShortcutActions } from './shortcuts';
+import { createShortcutHandler, isSaveCombo, SHORTCUT_LIST, type ShortcutActions } from './shortcuts';
 
 function setup(overrides: Partial<ShortcutActions> = {}) {
   const actions = {
@@ -9,6 +9,7 @@ function setup(overrides: Partial<ShortcutActions> = {}) {
     add: vi.fn(),
     go: vi.fn(),
     help: vi.fn(),
+    toggleTheme: vi.fn(),
     dialogOpen: () => false,
     ...overrides,
   };
@@ -85,6 +86,41 @@ test('nothing fires while a dialog is open, or with Ctrl', () => {
   const other = setup();
   other.press('n', document.body, { ctrlKey: true });
   expect(other.actions.add).not.toHaveBeenCalled();
+});
+
+test('Shift+D switches the mode; plain D does not', () => {
+  const { actions, press } = setup();
+  const event = press('D', document.body, { shiftKey: true });
+  expect(actions.toggleTheme).toHaveBeenCalledOnce();
+  expect(event.defaultPrevented).toBe(true);
+  press('d');
+  expect(actions.toggleTheme).toHaveBeenCalledOnce();
+});
+
+test('G then Shift+D switches the mode and stays put; G then D still goes to the dashboard', () => {
+  const { actions, press } = setup();
+  press('g');
+  press('D', document.body, { shiftKey: true });
+  expect(actions.toggleTheme).toHaveBeenCalledOnce();
+  expect(actions.go).not.toHaveBeenCalled();
+  press('d'); // the G wait was reset, so this is a plain D
+  expect(actions.go).not.toHaveBeenCalled();
+  press('g');
+  press('d');
+  expect(actions.go).toHaveBeenCalledWith('/');
+});
+
+test('Shift+D is ignored while typing or while a dialog is open', () => {
+  const { actions, press } = setup();
+  press('D', document.createElement('input'), { shiftKey: true });
+  expect(actions.toggleTheme).not.toHaveBeenCalled();
+  const inDialog = setup({ dialogOpen: () => true });
+  inDialog.press('D', document.body, { shiftKey: true });
+  expect(inDialog.actions.toggleTheme).not.toHaveBeenCalled();
+});
+
+test('the shortcuts list includes Shift+D', () => {
+  expect(SHORTCUT_LIST).toContainEqual({ keys: ['Shift', 'D'], label: 'Switch between light and dark mode' });
 });
 
 test('Ctrl or ⌘ with Enter saves', () => {

@@ -17,7 +17,7 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
               <li
                 key={s.label}
                 className="flex items-center justify-between py-2 text-[13.5px]"
-                style={{ boxShadow: '0 -1px 0 var(--line)' }}
+                style={{ boxShadow: '0 -1px 0 var(--color-line)' }}
               >
                 <span>{s.label}</span>
                 <span className="flex gap-1">

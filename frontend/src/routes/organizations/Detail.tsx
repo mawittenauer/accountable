@@ -84,7 +84,7 @@ export function OrganizationDetail() {
                   <li
                     key={c.id}
                     className="flex items-center justify-between gap-2 py-2"
-                    style={{ boxShadow: '0 -1px 0 var(--line)' }}
+                    style={{ boxShadow: '0 -1px 0 var(--color-line)' }}
                   >
                     <span className="min-w-0">
                       <Link to={`/contacts/${c.id}`} className="font-semibold hover:underline">
@@ -115,7 +115,11 @@ export function DealRows({ deals, today }: { deals: import('../../api/types').De
   return (
     <ul className="flex flex-col">
       {deals.map((d) => (
-        <li key={d.id} className="grid grid-cols-[1fr_auto] gap-x-3 py-2" style={{ boxShadow: '0 -1px 0 var(--line)' }}>
+        <li
+          key={d.id}
+          className="grid grid-cols-[1fr_auto] gap-x-3 py-2"
+          style={{ boxShadow: '0 -1px 0 var(--color-line)' }}
+        >
           <span className="flex min-w-0 items-center gap-2">
             <Link to={`/deals/${d.id}`} className="truncate font-semibold hover:underline">
               {d.name}

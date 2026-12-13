@@ -1,5 +1,6 @@
 /**
- * Keyboard shortcuts (S7): `/` search, `N` add, `G` then a letter to go somewhere, `?` help.
+ * Keyboard shortcuts (S7): `/` search, `N` add, `G` then a letter to go somewhere,
+ * `Shift+D` light or dark mode, `?` help.
  * `Ctrl/⌘+Enter` saves the open form (see isSaveCombo); `Esc` is left to the dialogs, so
  * only the top one closes.
  */
@@ -19,6 +20,7 @@ export const SHORTCUT_LIST: { keys: string[]; label: string }[] = [
   { keys: ['Ctrl/⌘', 'Enter'], label: 'Save the open form' },
   { keys: ['Esc'], label: 'Close the dialog' },
   ...Object.entries(SECTIONS).map(([key, s]) => ({ keys: ['G', key.toUpperCase()], label: `Go to ${s.label}` })),
+  { keys: ['Shift', 'D'], label: 'Switch between light and dark mode' },
   { keys: ['?'], label: 'Show these shortcuts' },
 ];
 
@@ -27,6 +29,7 @@ export type ShortcutActions = {
   add?: () => void;
   go: (path: string) => void;
   help: () => void;
+  toggleTheme: () => void;
   /** True while a dialog is open: single-key shortcuts then do nothing. */
   dialogOpen: () => boolean;
 };
@@ -64,6 +67,13 @@ export function createShortcutHandler(getActions: () => ShortcutActions, now: ()
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
     const actions = getActions();
     if (actions.dialogOpen()) return;
+    // Before the G sequence, which lowercases keys: G then Shift+D switches the mode, not to the dashboard.
+    if (e.shiftKey && e.key === 'D') {
+      gPressedAt = null;
+      e.preventDefault();
+      actions.toggleTheme();
+      return;
+    }
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 
     const afterG = gPressedAt !== null && now() - gPressedAt <= G_WINDOW_MS;

@@ -1,19 +1,14 @@
-import { isLate, isOpen, PROBABILITY, STAGE_COLOR, STAGES } from './stages';
+import { isLate, isOpen, PROBABILITY, STAGE_COLOR, STAGES, stageTint } from './stages';
 
 test('stage order', () => {
   expect(STAGES).toEqual(['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost']);
 });
 
-test('colours follow spec concern 4', () => {
-  expect(STAGE_COLOR).toEqual({
-    new: '#118AB2',
-    qualified: '#FFC145',
-    proposal: '#F78C6B',
-    negotiation: '#0B5D74',
-    won: '#06D6A0',
-    lost: '#5B7680',
-  });
-  expect(Object.values(STAGE_COLOR)).not.toContain('#EF476F'); // Raspberry is for alerts only
+test('every stage has a colour token, and a tint built from it', () => {
+  for (const stage of STAGES) {
+    expect(STAGE_COLOR[stage]).toBe(`var(--st-${stage})`);
+    expect(stageTint(stage, 12)).toBe(`color-mix(in srgb, var(--st-${stage}) 12%, transparent)`);
+  }
 });
 
 test('usual probabilities', () => {

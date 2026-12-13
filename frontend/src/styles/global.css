@@ -52,7 +52,7 @@
     color: var(--color-ink-muted);
   }
   .panel {
-    background: #fff;
+    background: var(--color-panel);
     border-radius: var(--radius-panel);
     box-shadow: var(--shadow-panel);
     padding: 18px 20px;
@@ -95,12 +95,12 @@
     border-radius: 9px;
     border: 0;
     color: var(--color-ink);
-    background: #fff;
-    box-shadow: inset 0 0 0 1px rgb(7 59 76 / 0.15);
+    background: var(--color-panel);
+    box-shadow: inset 0 0 0 1px var(--color-outline);
     white-space: nowrap;
   }
   .btn:hover {
-    background: #f7fafa;
+    background: var(--color-panel-hover);
   }
   .btn svg {
     width: 15px;
@@ -108,18 +108,19 @@
   }
   .btn-primary {
     background: var(--color-sea-green);
+    color: var(--color-on-sea-green);
     box-shadow: none;
   }
   .btn-primary:hover {
-    background: #05c995;
+    background: var(--color-sea-green-hover);
   }
   .btn-danger {
-    background: var(--color-raspberry-deep);
-    color: #fff;
+    background: var(--color-danger);
+    color: var(--color-on-danger);
     box-shadow: none;
   }
   .btn-danger:hover {
-    background: #ad2747;
+    background: var(--color-danger-hover);
   }
   .btn-ghost {
     background: transparent;
@@ -128,7 +129,7 @@
     color: var(--color-ink-muted);
   }
   .btn-ghost:hover {
-    background: rgb(7 59 76 / 0.06);
+    background: var(--color-tint);
     color: var(--color-ink);
   }
   .btn:disabled {
@@ -145,7 +146,7 @@
     color: var(--color-ink-muted);
   }
   .icon-btn:hover {
-    background: rgb(7 59 76 / 0.07);
+    background: var(--color-tint-strong);
     color: var(--color-ink);
   }
 
@@ -153,7 +154,7 @@
     font: 500 11px var(--font-mono);
     padding: 1px 5px;
     border-radius: 5px;
-    background: rgb(7 59 76 / 0.07);
+    background: var(--color-tint-strong);
     color: var(--color-ink-muted);
   }
 
@@ -167,49 +168,49 @@
     white-space: nowrap;
   }
   .badge-late {
-    background: var(--color-raspberry-deep);
-    color: #fff;
+    background: var(--color-danger);
+    color: var(--color-on-danger);
     font-weight: 700;
   }
   .badge-lead {
-    background: rgb(17 138 178 / 0.14);
+    background: color-mix(in srgb, var(--color-cerulean) 14%, transparent);
     color: var(--color-cerulean-deep);
   }
   .badge-qualified {
-    background: rgb(255 193 69 / 0.22);
+    background: color-mix(in srgb, var(--color-marigold) 22%, transparent);
     color: var(--color-marigold-deep);
   }
   .badge-customer {
-    background: rgb(6 214 160 / 0.16);
+    background: color-mix(in srgb, var(--color-sea-green) 16%, transparent);
     color: var(--color-sea-green-deep);
   }
 
   .band {
-    background: var(--color-ink);
+    background: var(--color-band);
     color: var(--color-sea-mist);
     border-radius: var(--radius-band);
     padding: 20px 24px;
   }
   .band .k {
     font-size: 12px;
-    color: rgb(205 216 219 / 0.75);
+    color: var(--color-on-band-muted);
     font-weight: 500;
   }
   .band .v {
     font: 600 24px var(--font-mono);
-    color: #fff;
+    color: var(--color-on-band);
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
   }
   .band .v small {
     font: 500 12px var(--font-sans);
-    color: rgb(205 216 219 / 0.75);
+    color: var(--color-on-band-muted);
     margin-left: 3px;
     letter-spacing: 0;
   }
   .band .d {
     font-size: 12px;
-    color: rgb(205 216 219 / 0.75);
+    color: var(--color-on-band-muted);
   }
   .band .alert,
   .band .v small.alert {
@@ -233,11 +234,11 @@
   .input {
     font: 14px var(--font-sans);
     color: var(--color-ink);
-    background: #fff;
+    background: var(--color-panel);
     border: 0;
     border-radius: 9px;
     padding: 8px 11px;
-    box-shadow: inset 0 0 0 1px rgb(7 59 76 / 0.18);
+    box-shadow: inset 0 0 0 1px var(--color-outline-strong);
     width: 100%;
   }
   .input:focus {
@@ -262,7 +263,7 @@
     font: 500 12.5px var(--font-sans);
     padding: 6px 12px;
     border-radius: 999px;
-    background: #fff;
+    background: var(--color-panel);
     border: 0;
     box-shadow: var(--shadow-panel);
     color: var(--color-ink-muted);
@@ -272,7 +273,7 @@
   }
   .chip[aria-pressed='true'] {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink);
   }
 
   .data-table {
@@ -291,23 +292,23 @@
   }
   .data-table td {
     padding: 10px;
-    box-shadow: 0 -1px 0 var(--line);
+    box-shadow: 0 -1px 0 var(--color-line);
     vertical-align: middle;
   }
   .data-table tbody tr {
     cursor: pointer;
   }
   .data-table tbody tr:hover td {
-    background: #f7fafa;
+    background: var(--color-panel-hover);
   }
   .data-table .r {
     text-align: right;
   }
 
   .menu {
-    background: #fff;
+    background: var(--color-panel);
     border-radius: 10px;
-    box-shadow: 0 8px 28px rgb(7 59 76 / 0.18);
+    box-shadow: var(--shadow-menu);
     padding: 5px;
     min-width: 150px;
     z-index: 60;
@@ -323,7 +324,7 @@
     outline: none;
   }
   .menu-item[data-highlighted] {
-    background: rgb(7 59 76 / 0.07);
+    background: var(--color-tint-strong);
   }
   .menu-item.danger {
     color: var(--color-raspberry-deep);
@@ -332,7 +333,7 @@
   .dialog-overlay {
     position: fixed;
     inset: 0;
-    background: rgb(4 35 46 / 0.45);
+    background: var(--color-overlay);
     z-index: 40;
   }
   .dialog {
@@ -341,9 +342,9 @@
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 50;
-    background: #fff;
+    background: var(--color-panel);
     border-radius: 16px;
-    box-shadow: 0 20px 60px rgb(7 59 76 / 0.3);
+    box-shadow: var(--shadow-dialog);
     width: min(560px, calc(100vw - 32px));
     max-height: calc(100vh - 48px);
     overflow: auto;
@@ -356,7 +357,7 @@
 
   .tooltip {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink);
     font: 12px/1.4 var(--font-sans);
     padding: 6px 9px;
     border-radius: 7px;
@@ -375,16 +376,16 @@
     border-radius: 8px;
     align-items: center;
     justify-content: center;
-    background: rgb(7 59 76 / 0.06);
+    background: var(--color-tint);
     color: var(--color-ink-muted);
     flex: none;
   }
   .type-icon.stage {
-    background: rgb(6 214 160 / 0.16);
+    background: color-mix(in srgb, var(--color-sea-green) 16%, transparent);
     color: var(--color-sea-green-deep);
   }
   .type-icon.customer {
-    background: rgb(255 193 69 / 0.22);
+    background: color-mix(in srgb, var(--color-marigold) 22%, transparent);
     color: var(--color-marigold-deep);
   }
 

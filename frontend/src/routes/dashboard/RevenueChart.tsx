@@ -3,7 +3,11 @@ import type { Dashboard } from '../../api/types';
 import { compactMoney, money, plural } from '../../lib/format';
 import { ChartFrame, FigureTable, Legend, monthLong, monthName } from './ChartFrame';
 
-const LINE = '#5BE6C0';
+// The chart sits on the Midnight band, so its colours are the band's in both modes.
+const LINE = 'var(--color-sea-green-light)';
+const BAND = 'var(--color-band)';
+const WHITE = 'var(--color-on-band)';
+const AXIS_TEXT = { fill: 'var(--color-on-band-axis)', fontSize: 11, fontFamily: 'JetBrains Mono' };
 
 /** Revenue won each month: a light Sea Green line over the one gradient on the page. */
 export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
@@ -19,9 +23,9 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
   }));
   return (
     <ChartFrame
-      dark
+      onBand
       title="Revenue won, last 12 months"
-      legend={<Legend dark items={[{ label: 'Revenue won (USD)', color: LINE }]} />}
+      legend={<Legend onBand items={[{ label: 'Revenue won (USD)', color: LINE }]} />}
       chart={
         <div
           className="h-[300px]"
@@ -32,27 +36,21 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
             <AreaChart data={data} margin={{ top: 22, right: 24, bottom: 0, left: 4 }}>
               <defs>
                 <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#06D6A0" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="#06D6A0" stopOpacity={0} />
+                  <stop offset="0%" stopColor="var(--color-sea-green)" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="var(--color-sea-green)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} stroke="rgb(205 216 219 / .12)" />
-              <XAxis
-                dataKey="label"
-                tickLine={false}
-                axisLine={false}
-                tick={{ fill: 'rgb(205 216 219 / .7)', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                dy={6}
-              />
+              <CartesianGrid vertical={false} stroke="var(--color-on-band-line)" />
+              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS_TEXT} dy={6} />
               <YAxis
                 tickLine={false}
                 axisLine={false}
                 width={52}
                 tickFormatter={(v: number) => compactMoney(v)}
-                tick={{ fill: 'rgb(205 216 219 / .7)', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                tick={AXIS_TEXT}
               />
               <Tooltip
-                cursor={{ stroke: 'rgb(205 216 219 / .4)' }}
+                cursor={{ stroke: 'var(--color-on-band-cursor)' }}
                 content={({ active, payload }) => {
                   const m = payload?.[0]?.payload as (typeof data)[number] | undefined;
                   if (!active || !m) return null;
@@ -80,7 +78,7 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
                 stroke={LINE}
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 5, fill: LINE, stroke: '#073B4C', strokeWidth: 2 }}
+                activeDot={{ r: 5, fill: LINE, stroke: BAND, strokeWidth: 2 }}
                 isAnimationActive={false}
                 connectNulls={false}
               >
@@ -89,12 +87,12 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
                   content={({ x, y, index }) =>
                     index === peak && peak !== last ? (
                       <g>
-                        <circle cx={Number(x)} cy={Number(y)} r={4.5} fill={LINE} stroke="#073B4C" strokeWidth={2} />
+                        <circle cx={Number(x)} cy={Number(y)} r={4.5} fill={LINE} stroke={BAND} strokeWidth={2} />
                         <text
                           x={Number(x)}
                           y={Number(y) - 11}
                           textAnchor="middle"
-                          fill="#fff"
+                          fill={WHITE}
                           fontSize={11}
                           fontWeight={600}
                           fontFamily="JetBrains Mono"
@@ -113,7 +111,7 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
                 strokeWidth={2}
                 strokeDasharray="5 5"
                 dot={false}
-                activeDot={{ r: 5, fill: LINE, stroke: '#073B4C', strokeWidth: 2 }}
+                activeDot={{ r: 5, fill: LINE, stroke: BAND, strokeWidth: 2 }}
                 isAnimationActive={false}
               >
                 <LabelList
@@ -121,12 +119,12 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
                   content={({ x, y, index }) =>
                     index === last ? (
                       <g>
-                        <circle cx={Number(x)} cy={Number(y)} r={4.5} fill="#fff" stroke={LINE} strokeWidth={2} />
+                        <circle cx={Number(x)} cy={Number(y)} r={4.5} fill={WHITE} stroke={LINE} strokeWidth={2} />
                         <text
                           x={Number(x) - 8}
                           y={Number(y) + (rising ? -10 : 20)}
                           textAnchor="end"
-                          fill="rgb(205 216 219 / .8)"
+                          fill="var(--color-on-band-label)"
                           fontSize={11}
                           fontFamily="JetBrains Mono"
                         >
@@ -143,7 +141,7 @@ export function RevenueChart({ monthly }: { monthly: Dashboard['monthly'] }) {
       }
       table={
         <FigureTable
-          dark
+          onBand
           head={['Month', 'Revenue won (USD)', 'Deals won']}
           rows={monthly.map((m) => [
             `${monthLong(m.month)}${m.to_date ? ' (to date)' : ''}`,

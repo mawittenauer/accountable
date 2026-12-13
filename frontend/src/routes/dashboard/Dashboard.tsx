@@ -35,9 +35,9 @@ export function Dashboard() {
     <>
       {top}
       <section aria-label="Summary" className="band mb-4 grid grid-cols-[300px_1fr] gap-7">
-        <div className="flex flex-col gap-4 [&>div+div]:pt-4 [&>div+div]:shadow-[0_-1px_0_rgb(205_216_219/.12)]">
+        <div className="flex flex-col gap-4 [&>div+div]:pt-4 [&>div+div]:shadow-[0_-1px_0_var(--color-on-band-line)]">
           <div>
-            <p className="mb-1 font-serif text-[26px] leading-tight text-white">{greeting(new Date().getHours())}</p>
+            <p className="mb-1 font-serif text-[26px] leading-tight text-on-band">{greeting(new Date().getHours())}</p>
             <p className="d">{fullDate(data.today)}</p>
           </div>
           <div data-testid="figure-open">

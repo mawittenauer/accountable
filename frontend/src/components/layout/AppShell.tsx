@@ -2,6 +2,7 @@ import * as Tooltip from '@radix-ui/react-tooltip';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router';
 import { createShortcutHandler } from '../../lib/shortcuts';
+import { toggleTheme } from '../../lib/theme';
 import { DialogsProvider } from '../RecordDialog';
 import { ShortcutsDialog } from '../ShortcutsDialog';
 import { Rail } from './Rail';
@@ -36,6 +37,7 @@ export function AppShell() {
       add: add.current,
       go: (path) => navigate(path),
       help: () => setHelp(true),
+      toggleTheme,
       dialogOpen: () => document.querySelector('[role="dialog"], [role="alertdialog"]') !== null,
     }));
     window.addEventListener('keydown', handler);
@@ -48,7 +50,7 @@ export function AppShell() {
         <DialogsProvider>
           <div
             className="flex min-h-screen"
-            style={{ background: 'linear-gradient(to right, var(--color-ink) 72px, var(--color-bg) 72px)' }}
+            style={{ background: 'linear-gradient(to right, var(--color-band) 72px, var(--color-bg) 72px)' }}
           >
             <Rail onHelp={() => setHelp(true)} />
             <main className="min-w-0 flex-1 px-6 pt-5 pb-8">

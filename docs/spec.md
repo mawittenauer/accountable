@@ -282,7 +282,7 @@ See `docs/mockups/3-cockpit/pipeline.png`.
 
 ### 4.6 Visual design (brand)
 
-Every colour is a token in `frontend/src/styles/tokens.css`, set once for light mode and once for dark mode (`<html data-theme="dark">`). Components, charts, toasts and inline styles use the tokens and never a colour of their own, so switching the mode changes one attribute. Light mode looks exactly as it did before dark mode was added.
+Every colour is a token in `frontend/src/styles/tokens.css`, set once for light mode and once for dark mode (`<html data-theme="dark">`). The tokens are Tailwind theme colours named `--color-…` (so `bg-panel`, `text-ink`), and the stage colours are `--st-new` to `--st-lost`, built on them. Hover tints, outlines, the dialog overlay, shadows and the colours on the band are tokens too. Components, charts, toasts and inline styles use the tokens and never a colour of their own, so switching the mode changes one attribute. Light mode looks exactly as it did before dark mode was added.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -297,7 +297,7 @@ Every colour is a token in `frontend/src/styles/tokens.css`, set once for light 
 | `--coral` / its text shade | `#F78C6B` / `#A63D1C` | `#F78C6B` / `#FFAA8F` | Proposal / coral text |
 | `--cerulean` / its text shade | `#118AB2` / `#0E7490` | `#118AB2` / `#5CC6E8` | New, links, info |
 | `--raspberry` / its text shade | `#EF476F` / `#C42D52` | `#EF476F` / `#FF8FA9` | Late, overdue, deleting |
-| `--ocean` | `#0B5D74` | a lighter Ocean, at least 3:1 on black and clearly apart from Cerulean | Negotiation |
+| `--ocean` | `#0B5D74` | `#6FB3C8`, a light, soft Ocean (9.0:1 on black), apart from Cerulean by its lightness | Negotiation |
 | `--slate` | `#5B7680` | `#7D96A0` | Lost, neutral |
 | `--band` | Midnight `#073B4C`, radius 18 px | the same | Summary band on the dashboard and the board; the icon rail |
 | On the band | White figures, Sea Mist labels (70%), light Sea Green `#5BE6C0`, light Raspberry `#FF8FA9` | the same | Brand rule: lighten Sea Green and alerts on dark backgrounds |
@@ -313,6 +313,9 @@ Every text colour in dark mode is at least 4.5:1 on both black and the `#04232E`
   - The main button is Sea Green with Midnight text. Secondary buttons are the panel colour with an ink outline: Midnight at 15% in light mode, Sea Mist at 20% in dark mode. The destructive button is Raspberry Deep with white text in both modes.
   - Status badges are soft tints (the colour at 15%) with text in the colour's text shade: Lead in Cerulean, Qualified in Marigold, Customer in Sea Green.
   - Native controls (scrollbars, date pickers, checkboxes) follow the mode through `color-scheme`.
+  - Tooltips and pressed chips are ink with panel-coloured text: Midnight and white in light mode, Sea Mist and black in dark mode.
+  - Toasts are the panel colour with ink text, and Sonner's own theme follows the mode.
+  - In dark mode, shadows don't show, so colour does their work. The dialog overlay is the page colour at 85%, which turns the black panels behind a dialog page-coloured, so the black dialog stands apart without an outline. Menus and search results open over black panels and dialogs, so they get a faint Sea Mist edge (14%).
 - **Wording.**
   - Labels are short and plain, such as "Add deal", "Log activity", "Mark done" and "Delete contact?".
   - No exclamation marks.

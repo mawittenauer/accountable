@@ -1,7 +1,7 @@
-import * as Tooltip from '@radix-ui/react-tooltip';
 import { Building2, CircleDollarSign, LayoutGrid, Users, type LucideProps } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
+import { ThemeToggle } from '../ThemeToggle';
+import { Tip } from '../Tip';
 
 /** Three stage columns of falling height, as drawn in the mockup's rail. */
 function PipelineIcon({ size = 24, strokeWidth = 2 }: LucideProps) {
@@ -30,27 +30,14 @@ const ITEMS = [
   { to: '/contacts', label: 'Contacts', icon: Users },
 ];
 
-function Tip({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <Tooltip.Root>
-      <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Content side="right" sideOffset={8} className="tooltip">
-          {label}
-        </Tooltip.Content>
-      </Tooltip.Portal>
-    </Tooltip.Root>
-  );
-}
-
 export function Rail({ onHelp }: { onHelp: () => void }) {
   return (
     <nav
       aria-label="Sections"
-      className="sticky top-0 flex h-screen w-[72px] flex-none flex-col items-center gap-1.5 bg-ink py-[18px]"
+      className="sticky top-0 flex h-screen w-[72px] flex-none flex-col items-center gap-1.5 bg-band py-[18px]"
     >
       <div
-        className="mb-[18px] grid h-9 w-9 place-items-center rounded-[10px] bg-sea-green text-[16px] font-bold text-ink"
+        className="mb-[18px] grid h-9 w-9 place-items-center rounded-[10px] bg-sea-green text-[16px] font-bold text-on-sea-green"
         aria-hidden
       >
         A
@@ -63,22 +50,25 @@ export function Rail({ onHelp }: { onHelp: () => void }) {
             aria-label={label}
             // A plain string: the tooltip's asChild would turn a className function into text.
             // NavLink marks the current section with aria-current="page".
-            className="grid h-11 w-11 place-items-center rounded-xl text-sea-mist transition-colors hover:bg-white/8 aria-[current=page]:bg-sea-green/16 aria-[current=page]:text-sea-green-light"
+            className="grid h-11 w-11 place-items-center rounded-xl text-sea-mist transition-colors hover:bg-on-band/8 aria-[current=page]:bg-sea-green/16 aria-[current=page]:text-sea-green-light"
           >
             <Icon size={21} strokeWidth={1.75} />
           </NavLink>
         </Tip>
       ))}
-      <Tip label="Keyboard shortcuts">
-        <button
-          type="button"
-          onClick={onHelp}
-          aria-label="Keyboard shortcuts"
-          className="mt-auto grid h-7 w-7 place-items-center rounded-md border-0 bg-white/8 text-[12px] font-semibold text-sea-mist hover:bg-white/15"
-        >
-          ?
-        </button>
-      </Tip>
+      <div className="mt-auto flex flex-col items-center gap-2.5">
+        <ThemeToggle />
+        <Tip label="Keyboard shortcuts">
+          <button
+            type="button"
+            onClick={onHelp}
+            aria-label="Keyboard shortcuts"
+            className="grid h-7 w-7 place-items-center rounded-md border-0 bg-on-band/8 text-[12px] font-semibold text-sea-mist hover:bg-on-band/15"
+          >
+            ?
+          </button>
+        </Tip>
+      </div>
     </nav>
   );
 }

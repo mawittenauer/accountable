@@ -5,7 +5,7 @@ import type { Deal } from '../../api/types';
 import { LateBadge } from '../../components/Badge';
 import { Money } from '../../components/Money';
 import { initials, shortDate } from '../../lib/format';
-import { isOpen, STAGE_COLOR } from '../../lib/stages';
+import { isOpen, STAGE_COLOR, stageTint } from '../../lib/stages';
 
 /** A card as a compact row: name and value, organization and close date, then the probability meter. */
 export function CardBody({ deal, today, lifted = false }: { deal: Deal; today: string; lifted?: boolean }) {
@@ -13,7 +13,7 @@ export function CardBody({ deal, today, lifted = false }: { deal: Deal; today: s
   const color = STAGE_COLOR[deal.stage];
   return (
     <div
-      className={`grid grid-cols-[1fr_auto] gap-x-2.5 gap-y-px rounded-[10px] px-2.5 py-[9px] ${lifted ? 'bg-white' : 'hover:bg-bg'}`}
+      className={`grid grid-cols-[1fr_auto] gap-x-2.5 gap-y-px rounded-[10px] px-2.5 py-[9px] ${lifted ? 'bg-panel' : 'hover:bg-bg'}`}
       style={lifted ? { boxShadow: 'var(--shadow-lifted)', transform: 'rotate(-1.5deg)' } : undefined}
     >
       <span className="truncate text-[13.5px] font-semibold">{deal.name}</span>
@@ -59,7 +59,7 @@ export function DealCard({ deal, today, column }: { deal: Deal; today: string; c
     return (
       <li
         ref={setNodeRef}
-        style={{ ...style, height: 58, background: `${STAGE_COLOR[column]}1F` }}
+        style={{ ...style, height: 58, background: stageTint(column, 12) }}
         className="rounded-[10px]"
         aria-hidden
       />

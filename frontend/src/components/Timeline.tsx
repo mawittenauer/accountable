@@ -90,7 +90,7 @@ export function TimelineEntry({ entry, context }: { entry: Activity; context: Re
   return (
     <li
       className="group grid grid-cols-[26px_1fr_auto] gap-x-2.5 py-2.5"
-      style={{ boxShadow: '0 -1px 0 var(--line)' }}
+      style={{ boxShadow: '0 -1px 0 var(--color-line)' }}
       data-kind={entry.kind}
     >
       <TypeIcon kind={entry.kind} />

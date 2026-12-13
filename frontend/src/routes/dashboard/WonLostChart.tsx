@@ -4,6 +4,8 @@ import { money, plural } from '../../lib/format';
 import { STAGE_COLOR } from '../../lib/stages';
 import { ChartFrame, FigureTable, Legend, monthLong, monthName } from './ChartFrame';
 
+const AXIS_TEXT = { fill: 'var(--color-ink-muted)', fontSize: 11, fontFamily: 'JetBrains Mono' };
+
 /** Deals won each month above the line, deals lost below it: one shared baseline, one axis of deal counts. */
 export function WonLostChart({ monthly }: { monthly: Dashboard['monthly'] }) {
   const data = monthly.map((m) => ({ ...m, label: monthName(m.month)[0], won: m.won_count, lost: -m.lost_count }));
@@ -31,25 +33,19 @@ export function WonLostChart({ monthly }: { monthly: Dashboard['monthly'] }) {
               maxBarSize={18}
               margin={{ top: 8, right: 4, bottom: 0, left: -20 }}
             >
-              <CartesianGrid vertical={false} stroke="rgb(7 59 76 / .08)" />
-              <XAxis
-                dataKey="label"
-                tickLine={false}
-                axisLine={false}
-                tick={{ fill: '#4F6B75', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                dy={6}
-              />
+              <CartesianGrid vertical={false} stroke="var(--color-line)" />
+              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS_TEXT} dy={6} />
               <YAxis
                 domain={[-top, top]}
                 allowDecimals={false}
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(v: number) => String(Math.abs(v))}
-                tick={{ fill: '#4F6B75', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                tick={AXIS_TEXT}
               />
-              <ReferenceLine y={0} stroke="rgb(7 59 76 / .25)" />
+              <ReferenceLine y={0} stroke="var(--color-chart-baseline)" />
               <Tooltip
-                cursor={{ fill: 'rgb(7 59 76 / .05)' }}
+                cursor={{ fill: 'var(--color-chart-cursor)' }}
                 content={({ active, payload }) => {
                   const m = payload?.[0]?.payload as (typeof data)[number] | undefined;
                   if (!active || !m) return null;

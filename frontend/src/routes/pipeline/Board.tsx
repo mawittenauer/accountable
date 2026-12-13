@@ -192,7 +192,7 @@ export function Board() {
                 <span className="dot" style={{ background: STAGE_COLOR[c.stage] }} aria-hidden />
                 {STAGE_LABEL[c.stage]} · {c.count}
               </div>
-              <div className="num text-[14px] font-semibold text-white">{compactMoney(c.value)}</div>
+              <div className="num text-[14px] font-semibold text-on-band">{compactMoney(c.value)}</div>
             </li>
           ))}
         </ol>

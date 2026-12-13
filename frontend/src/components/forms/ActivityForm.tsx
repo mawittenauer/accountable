@@ -107,7 +107,7 @@ export function ActivityForm({
               key={value}
               className="chip cursor-pointer"
               aria-pressed={kind === value}
-              style={{ boxShadow: 'inset 0 0 0 1px rgb(7 59 76 / .15)' }}
+              style={{ boxShadow: 'inset 0 0 0 1px var(--color-outline)' }}
             >
               <input type="radio" value={value} {...form.register('kind')} className="sr-only" />
               <Icon size={14} aria-hidden /> {label}

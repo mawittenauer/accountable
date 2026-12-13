@@ -14,15 +14,13 @@ export const STAGE_LABEL: Record<Stage, string> = {
   lost: 'Lost',
 };
 
-/** Spec concern 4: Raspberry is kept for alerts, so Negotiation is Ocean and Lost is Slate. */
-export const STAGE_COLOR: Record<Stage, string> = {
-  new: '#118AB2',
-  qualified: '#FFC145',
-  proposal: '#F78C6B',
-  negotiation: '#0B5D74',
-  won: '#06D6A0',
-  lost: '#5B7680',
-};
+/** Each stage's colour token (styles/tokens.css), so it follows light and dark mode. */
+export const STAGE_COLOR = Object.fromEntries(STAGES.map((s) => [s, `var(--st-${s})`])) as Record<Stage, string>;
+
+/** The stage's colour at `percent` strength over whatever is behind it: column heads, drop spaces. */
+export function stageTint(stage: Stage, percent: number): string {
+  return `color-mix(in srgb, ${STAGE_COLOR[stage]} ${percent}%, transparent)`;
+}
 
 export const PROBABILITY: Record<Stage, number> = {
   new: 10,

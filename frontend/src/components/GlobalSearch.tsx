@@ -41,7 +41,7 @@ export function GlobalSearch() {
   return (
     <Popover.Root open={open && debounced.length > 0} onOpenChange={setOpen}>
       <Popover.Anchor asChild>
-        <label className="flex w-[300px] items-center gap-2 rounded-[9px] bg-white px-3 py-[7px] shadow-[var(--shadow-panel)] focus-within:shadow-[inset_0_0_0_2px_var(--color-cerulean-deep)]">
+        <label className="flex w-[300px] items-center gap-2 rounded-[9px] bg-panel px-3 py-[7px] shadow-[var(--shadow-panel)] focus-within:shadow-[inset_0_0_0_2px_var(--color-cerulean-deep)]">
           <Search size={15} className="muted" aria-hidden />
           <input
             id="search"
