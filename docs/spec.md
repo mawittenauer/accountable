@@ -113,7 +113,7 @@ accountable/
   package.json            npm scripts; workspaces: frontend
   pyproject.toml, uv.lock Python project (backend)
   scripts/                test.mjs (npm test) and check.mjs (npm run check): run every step, then fail if any failed
-  .github/workflows/ci.yml CI on every push: gitleaks, then npm run check
+  .github/workflows/ci.yml CI on every push: gitleaks, then npm run check:quick
   lefthook.yml            git pre-commit hook (installed by npm install)
   .claude/hooks/          Claude Code hooks: protect-env.mjs, check-on-stop.mjs, reviewer-read-only.mjs
   .claude/agents/         Claude Code subagents: reviewer.md, ui-check.md
@@ -179,7 +179,7 @@ Hooks:
 
 - **git pre-commit** (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files with Prettier and `ruff format` and re-stages them, then runs ESLint and `ruff check` on the staged files, `tsc` and `ty`, and gitleaks over the staged changes. No tests, so it stays quick. `LEFTHOOK=0 git commit` skips it.
 - **Claude Code Stop** (`.claude/hooks/check-on-stop.mjs`): runs `npm run check:quick` when the agent finishes a turn, and sends the failing steps back to fix. It blocks once; the next stop goes through, so it can't loop.
-- **CI** (`.github/workflows/ci.yml`, GitHub Actions): on every push to any branch, one job, `check`. It scans the whole history and the tree with gitleaks first, then installs Node 26 and uv and runs `npm run check`, with the runner's own Google Chrome for the end-to-end tests. On CI, Playwright also writes an HTML report, uploaded with the test results when the run fails. No secrets.
+- **CI** (`.github/workflows/ci.yml`, GitHub Actions): on every push to any branch, one job, `check`. It scans the whole history and the tree with gitleaks first, then installs Node 26 and uv and runs `npm run check:quick`. CI leaves out the end-to-end tests, so `npm run check` on your own computer is the only place they run: run it before each merge. No secrets.
 - **Claude Code PreToolUse** (`.claude/hooks/protect-env.mjs`): blocks the file tools from editing any `.env`, and shell commands that write, move or delete one.
 - **Reviewer's PreToolUse** (`.claude/hooks/reviewer-read-only.mjs`, set in `.claude/agents/reviewer.md`, so it runs only for the reviewer): lets the reviewer's shell run only commands that read, such as `git diff`, `git log`, `git show`, `git grep`, `grep`, `rg`, `cat` and `find`. It blocks every other command, redirects into a file (only `2>/dev/null` and `2>&1` are allowed), `$( )` and backticks, and flags that write or run something, such as `--output` and `find -exec`.
 
